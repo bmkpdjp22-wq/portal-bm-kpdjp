@@ -4177,8 +4177,47 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return null;
     }
 
+    // Pembaca tanggal khusus penentuan status: mengenali lebih banyak format dari Google Sheet
+    function sikTanggalStatus(str) {
+      const teks = String(str == null ? "" : str).trim();
+      if (!teks) return null;
+      const buat = function(y, m, d) {
+        y = Number(y); m = Number(m); d = Number(d);
+        if (y < 100) y += 2000;
+        const t = new Date(y, m, d, 23, 59, 59);
+        return (t.getMonth() === m && t.getDate() === d) ? t : null;
+      };
+      // Format ISO dengan jam (kiriman Apps Script), mis. 2026-01-04T17:00:00.000Z
+      if (/^\d{4}-\d{2}-\d{2}T/.test(teks) || /GMT/.test(teks)) {
+        const t = new Date(teks);
+        return isNaN(t) ? null : buat(t.getFullYear(), t.getMonth(), t.getDate());
+      }
+      // Angka serial tanggal spreadsheet, mis. 46027
+      if (/^\d{5}$/.test(teks)) {
+        const t = new Date(Date.UTC(1899, 11, 30) + Number(teks) * 86400000);
+        return buat(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+      }
+      // Jika berupa rentang, yang dipakai adalah tanggal paling akhir (di ujung teks)
+      let m = teks.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:\s+[\d:.]+)?$/);
+      if (m) return buat(m[1], m[2] - 1, m[3]);
+      m = teks.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4}|\d{2})(?:\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?)?$/);
+      if (m) {
+        let hari = Number(m[1]), bulan = Number(m[2]);
+        if (bulan > 12 && hari <= 12) { const tukar = hari; hari = bulan; bulan = tukar; }
+        return buat(m[3], bulan - 1, hari);
+      }
+      // Nama bulan, mis. 5 Januari 2026, 5-Jan-26, Senin 5 Pebruari 2026
+      m = teks.match(/(\d{1,2})[\s\-\/]*([a-zA-Z]+)\.?[\s\-\/]*(\d{4}|\d{2})$/);
+      if (m) {
+        const nama = m[2].toLowerCase().replace("pebruari", "februari").replace("nopember", "november");
+        const bulan = SIK_BULAN_MAP[nama] !== undefined ? SIK_BULAN_MAP[nama] : SIK_BULAN_MAP[nama.slice(0, 3)];
+        if (bulan !== undefined) return buat(m[3], bulan, m[1]);
+      }
+      return null;
+    }
+
     function sikGetStatus(row) {
-      const endDate = sikParseDate(row.tanggalSd) || sikParseDate(row.tanggal);
+      const endDate = sikTanggalStatus(row.tanggalSd) || sikTanggalStatus(row.tanggal);
       if (!endDate) return "AKTIF";
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
