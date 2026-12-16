@@ -907,6 +907,41 @@
     .fm-grid textarea { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text); font-size:13px; font-weight:400; font-family:inherit; resize:vertical; box-sizing:border-box; }
     .fm-grid input[type="date"] { font-family:inherit; }
 
+</style>
+  
+  <style id="css-kendaraan">
+    #halamanKendaraan .drv-box { color:#0f172a; }
+    .kdr-panel { display:flex; flex-direction:column; gap:10px; min-width:0; }
+    .kdr-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:10px; }
+    .kdr-card { background:#fff; border:1px solid #e2e8f0; border-left:4px solid #0b2545; border-radius:10px; padding:9px 12px; box-shadow:0 1px 4px rgba(15,23,42,0.04); }
+    .kdr-card.mobil { border-left-color:#2563eb; }
+    .kdr-card.motor { border-left-color:#7c3aed; }
+    .kdr-card.alert { border-left-color:#dc2626; }
+    .kdr-card span { display:block; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.35px; color:#64748b; }
+    .kdr-card b { display:block; font-size:20px; font-weight:800; color:#0b2545; }
+    .kdr-card.alert b { color:#b91c1c; }
+    .kdr-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; color:#0f172a; }
+    .kdr-tabs, .kdr-filter { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .kdr-filter[data-kdrfilter] { flex:1; min-width:240px; }
+    #halamanKendaraan .kdr-tab { min-width:128px; min-height:40px; padding:10px 24px; border:1.5px solid #94a3b8; border-radius:9px; background:#fff; color:#0b2545; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; }
+    #halamanKendaraan .kdr-tab.aktif { background:linear-gradient(135deg,#0b2545,#133b6b); border-color:#0b2545; color:#fff; box-shadow:0 4px 10px rgba(11,37,69,0.28); }
+    #halamanKendaraan .kdr-filter select, #halamanKendaraan .kdr-filter input { width:auto; max-width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; color:#0f172a; font-size:12.5px; }
+    #halamanKendaraan .kdr-filter input { min-width:230px; }
+    #halamanKendaraan .kdr-tambah { margin-left:auto; border:none; border-radius:8px; background:#1d4ed8; color:#fff; font-size:11.5px; font-weight:700; padding:7px 11px; cursor:pointer; }
+    .kdr-btn.catat { background:#fde68a; border-color:#f59e0b; }
+    .kdr-kosong { text-align:center; padding:18px !important; color:#64748b; }
+    .kdr-legend { display:flex; flex-wrap:wrap; gap:14px; padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:11px; font-weight:700; }
+    .kdr-legend i.kdr-m { display:inline-block; width:11px; min-height:11px; margin-right:5px; padding:0; vertical-align:-1px; }
+    .drv-tabel.kdr-tahunan { min-width:1020px; font-size:11px; }
+    .drv-tabel.kdr-tahunan th, .drv-tabel.kdr-tahunan td { padding:6px 3px; }
+    .kdr-m { display:block; min-height:22px; padding:4px 2px; border-radius:6px; text-align:center; font-size:9px; font-weight:800; white-space:nowrap; }
+    .kdr-m.done { background:#bbf7d0; color:#14532d; }
+    .kdr-m.plan { background:#bae6fd; color:#0c4a6e; }
+    .kdr-m.due { background:#fde68a; color:#78350f; }
+    .kdr-m.over { background:#fecaca; color:#7f1d1d; }
+    .kdr-m.none { background:#f8fafc; color:#cbd5e1; }
+    .fm-grid .kdr-cek { display:flex; flex-direction:row; align-items:center; gap:7px; }
+    .fm-grid .kdr-cek input { width:auto; }
   </style>
 </head>
 <body>
@@ -1793,14 +1828,57 @@
             <span class="jam-pill" id="infoWaktuWIBKendaraan">WIB: --:--:-- • Mode Otomatis</span>
           </div>
           <div class="bar">
-            <input id="cariKendaraan" type="text" placeholder="Cari No. Polisi / Tipe / Direktorat..." oninput="renderTabelKendaraan()" />
-            <button class="act primary" id="btnTambahKendaraan" style="display:none;" onclick="bukaFormKendaraan(null)">+ Tambah Kendaraan</button>
             <button class="act primary" onclick="muatDataKendaraan()">Refresh</button>
             <button class="act tema" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
             <button class="act tema" onclick="logoutDashboard()">Keluar</button>
           </div>
         </div>
 
+        <div class="kdr-kpi" id="kdrKpi" style="display:none;">
+          <div class="kdr-card"><span>Total Armada</span><b id="kdrKpiTotal">0</b></div>
+          <div class="kdr-card mobil"><span>Jumlah Mobil</span><b id="kdrKpiMobil">0</b></div>
+          <div class="kdr-card motor"><span>Jumlah Motor</span><b id="kdrKpiMotor">0</b></div>
+          <div class="kdr-card alert"><span>Perlu Tindakan / Request</span><b id="kdrKpiAlert">0</b></div>
+        </div>
+
+        <div class="kdr-toolbar">
+          <div class="kdr-tabs" id="kdrTabs" style="display:none;">
+            <button type="button" class="kdr-tab aktif" data-kdrtab="harian" onclick="pilihTabKendaraan('harian')">Harian</button>
+            <button type="button" class="kdr-tab" data-kdrtab="tahunan" onclick="pilihTabKendaraan('tahunan')">Tahunan</button>
+            <button type="button" class="kdr-tab" data-kdrtab="riwayat" onclick="pilihTabKendaraan('riwayat')">Riwayat</button>
+          </div>
+
+          <div class="kdr-filter" data-kdrfilter="harian">
+            <input id="cariKendaraan" type="text" placeholder="Cari No. Polisi / Tipe / Direktorat..." oninput="renderTabelKendaraan()" />
+            <span class="kdr-filter" id="kdrFilterHarian" style="display:none;">
+              <select id="kdrFilterJenis" onchange="renderTabelKendaraan()">
+                <option value="">Semua Jenis (Mobil &amp; Motor)</option><option value="Mobil">Mobil</option><option value="Motor">Motor</option>
+              </select>
+              <select id="kdrFilterDir" onchange="renderTabelKendaraan()"><option value="">Semua Direktorat / Bagian</option></select>
+              <select id="kdrFilterStatus" onchange="renderTabelKendaraan()">
+                <option value="">Semua Status</option>
+                <option value="ACTION">Perlu Tindakan (Merah &amp; Kuning)</option>
+                <option value="REQUEST">Request Pegawai</option>
+                <option value="SAFE">Aman</option>
+              </select>
+            </span>
+            <button type="button" class="kdr-tambah" id="btnTambahKendaraan" style="display:none;" onclick="bukaFormKendaraan(null)">+ Tambah Unit</button>
+          </div>
+
+          <div class="kdr-filter" data-kdrfilter="tahunan" style="display:none;">
+            <label for="kdrTahun">Tahun:</label>
+            <select id="kdrTahun" onchange="muatDataKendaraan()"></select>
+            <select id="kdrJenisTahunan" onchange="renderTahunanKendaraan()">
+              <option value="">Semua Jenis</option><option value="Mobil">Mobil</option><option value="Motor">Motor</option>
+            </select>
+          </div>
+
+          <div class="kdr-filter" data-kdrfilter="riwayat" style="display:none;">
+            <input id="kdrCariRiwayat" type="text" placeholder="Cari No. Polisi / Bengkel / Keterangan..." oninput="renderRiwayatKendaraan()" />
+          </div>
+        </div>
+
+        <div class="kdr-panel" id="kdrPanelHarian">
         <div class="table-top">
           <div class="table-actions"></div>
           <span class="divisi-count-inline" id="infoKendaraan"></span>
@@ -1824,6 +1902,49 @@
                 <tr><td colspan="7" style="text-align:center; padding:18px; color:var(--muted);">Memuat data kendaraan...</td></tr>
               </tbody>
             </table>
+          </div>
+        </div>
+
+        </div>
+
+        <div class="kdr-panel" id="kdrPanelTahunan" style="display:none;">
+          <div class="box drv-box">
+            <div class="kdr-legend">
+              <span><i class="kdr-m done"></i>Terlaksana</span>
+              <span><i class="kdr-m plan"></i>Rencana</span>
+              <span><i class="kdr-m due"></i>Jatuh tempo bulan ini</span>
+              <span><i class="kdr-m over"></i>Terlambat / Request</span>
+              <span>S = Servis, O = Oli, B = Ban</span>
+            </div>
+            <div class="drv-table-wrap">
+              <table class="drv-tabel kdr-tahunan">
+                <thead>
+                  <tr>
+                    <th class="drv-col-no">No</th><th>No. Polisi</th><th>Jenis</th><th>Direktorat</th>
+                    <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Mei</th><th>Jun</th>
+                    <th>Jul</th><th>Agu</th><th>Sep</th><th>Okt</th><th>Nov</th><th>Des</th>
+                    <th>S</th><th>O</th><th>B</th>
+                  </tr>
+                </thead>
+                <tbody id="kdrTahunanBody"><tr><td colspan="19" class="kdr-kosong">Memuat matriks tahunan...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="kdr-panel" id="kdrPanelRiwayat" style="display:none;">
+          <div class="box drv-box">
+            <div class="drv-table-wrap">
+              <table class="drv-tabel">
+                <thead>
+                  <tr>
+                    <th class="drv-col-no">No</th><th>Tanggal</th><th>No. Polisi</th><th>Direktorat</th><th>Tindakan</th>
+                    <th>Sumber</th><th>KM</th><th>Bengkel / Vendor</th><th>Biaya</th><th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="kdrRiwayatBody"><tr><td colspan="10" class="kdr-kosong">Memuat riwayat...</td></tr></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -1911,6 +2032,48 @@
       <div class="modal-actions" style="justify-content:flex-end;">
         <button class="btn-sec" onclick="tutupFormKendaraan()">Batal</button>
         <button class="btn-dark" id="kdrBtnSimpan" onclick="simpanKendaraan()">Simpan Unit</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalRawat" class="modal-backdrop" onclick="if(event.target.id==='modalRawat') tutupFormRawat()">
+    <div class="modal-isi">
+      <h3 style="margin-top:0;">Catat Perawatan Kendaraan</h3>
+      <div class="fm-grid">
+        <label class="kdr-full">Unit Terpilih
+          <input id="rwtUnit" type="text" readonly />
+        </label>
+        <label>Jenis Tindakan
+          <select id="rwtJenis" class="kdr-select">
+            <option>Servis Berkala &amp; Ganti Oli</option><option>Servis Berkala</option><option>Ganti Oli</option><option>Ganti Ban</option><option>Perbaikan Lain</option>
+          </select>
+        </label>
+        <label>Sumber Pengajuan
+          <select id="rwtSumber" class="kdr-select">
+            <option>Jadwal Rutin 3 Bulan</option><option>Permintaan Pegawai</option><option>Jadwal Ban</option>
+          </select>
+        </label>
+        <label>Tanggal Pelaksanaan *
+          <input id="rwtTanggal" type="date" />
+        </label>
+        <label>KM Saat Ini
+          <input id="rwtKm" type="text" placeholder="Misal: 45.200" />
+        </label>
+        <label>Bengkel / Vendor
+          <input id="rwtBengkel" type="text" />
+        </label>
+        <label>Biaya (Rp)
+          <input id="rwtBiaya" type="number" min="0" />
+        </label>
+        <label class="kdr-full">Keterangan Pekerjaan
+          <textarea id="rwtKet" rows="2"></textarea>
+        </label>
+        <label class="kdr-full kdr-cek"><input id="rwtReset" type="checkbox" /> Reset status Urgent Request menjadi Normal</label>
+      </div>
+      <div class="fm-status" id="rwtStatus"></div>
+      <div class="modal-actions" style="justify-content:flex-end;">
+        <button class="btn-sec" onclick="tutupFormRawat()">Batal</button>
+        <button class="btn-dark" id="rwtBtnSimpan" onclick="simpanRawat()">Simpan &amp; Reset Jadwal</button>
       </div>
     </div>
   </div>
@@ -2199,6 +2362,11 @@
         if (grupKdrFull) grupKdrFull.style.display = "";
         var btnTambahKdr = document.getElementById("btnTambahKendaraan");
         if (btnTambahKdr) btnTambahKdr.style.display = "";
+        /* Tab Harian / Tahunan / Riwayat hanya untuk akses penuh */
+        ["kdrTabs", "kdrFilterHarian", "kdrKpi"].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.style.display = "";
+        });
         return;
       }
 
@@ -5401,7 +5569,7 @@
 
     /* ===== HALAMAN KENDARAAN DINAS (khusus Driver) ===== */
     var APPS_SCRIPT_URL_KENDARAAN = "https://script.google.com/macros/s/AKfycbwwjudjO2ItwOnvc5WsG7Ht4N_ZmTD6hH0Y7quF3QWOlB9XtVAVQeUK_aWSzn_ITAn3HA/exec";
-    var STATE_KENDARAAN = { units: [] };
+    var STATE_KENDARAAN = { units: [], logs: [], tahunan: [] };
 
     function drvBadgeKelas(level) {
       if (level === "danger") return "drv-st-danger";
@@ -5413,7 +5581,7 @@
     async function muatDataKendaraan() {
       var tbody = document.getElementById("tabelKendaraanBody");
       try {
-        var tahun = new Date().getFullYear();
+        var tahun = kdrTahunDipilih();
         var url = APPS_SCRIPT_URL_KENDARAAN + "?year=" + encodeURIComponent(tahun) + "&_t=" + Date.now();
         var res = await fetch(url);
         var data = await res.json();
@@ -5422,6 +5590,15 @@
           return;
         }
         STATE_KENDARAAN.units = data.units || [];
+        STATE_KENDARAAN.logs = data.logs || [];
+        STATE_KENDARAAN.tahunan = data.annual_monitor || [];
+        var ringkas = data.summary || {};
+        [["kdrKpiTotal", "total_armada"], ["kdrKpiMobil", "total_mobil"], ["kdrKpiMotor", "total_motor"], ["kdrKpiAlert", "perlu_tindakan"]].forEach(function(p) {
+          document.getElementById(p[0]).textContent = ringkas[p[1]] || 0;
+        });
+        kdrIsiFilterDirektorat();
+        renderTahunanKendaraan();
+        renderRiwayatKendaraan();
         var info = document.getElementById("infoKendaraan");
         if (info) info.textContent = STATE_KENDARAAN.units.length + " unit kendaraan";
         renderTabelKendaraan();
@@ -5436,7 +5613,22 @@
       var q = (document.getElementById("cariKendaraan") || {}).value || "";
       q = q.toLowerCase().trim();
 
+      var fJenis = (document.getElementById("kdrFilterJenis") || {}).value || "";
+      var fDir = (document.getElementById("kdrFilterDir") || {}).value || "";
+      var fStatus = (document.getElementById("kdrFilterStatus") || {}).value || "";
+
       var rows = STATE_KENDARAAN.units.filter(function(u) {
+        if (fJenis && u.jenis !== fJenis) return false;
+        if (fDir && u.pengguna_unit !== fDir) return false;
+        if (fStatus) {
+          var urgent = String(u.request_pegawai || "").toLowerCase() === "urgent request";
+          var perlu = urgent || [u.status_servis, u.status_oli, u.status_ban].some(function(s) {
+            return s && (s.level === "danger" || s.level === "warning");
+          });
+          if (fStatus === "ACTION" && !perlu) return false;
+          if (fStatus === "REQUEST" && !urgent) return false;
+          if (fStatus === "SAFE" && perlu) return false;
+        }
         if (!q) return true;
         var hay = [u.id_unit, u.no_polisi, u.merk_tipe, u.nama_sopir_pic, u.pengguna_unit].join(" ").toLowerCase();
         return hay.indexOf(q) !== -1;
@@ -5489,6 +5681,7 @@
       if (!bolehUbahKendaraan()) return '<span style="color:var(--muted); font-size:11px;">Khusus Admin</span>';
       var id = escapeHtml(u.id_unit || "");
       return '<div class="kdr-aksi">' +
+        '<button type="button" class="kdr-btn catat" onclick="bukaFormRawat(\'' + id + '\')">Catat</button>' +
         '<button type="button" class="kdr-btn" onclick="bukaFormKendaraan(\'' + id + '\')">Edit</button>' +
         '<button type="button" class="kdr-btn hapus" onclick="hapusKendaraan(\'' + id + '\')">Hapus</button>' +
       '</div>';
@@ -5610,6 +5803,165 @@
         await muatDataKendaraan();
       } catch (e) {
         alert(e.message);
+      }
+    }
+
+    /* ===== KENDARAAN DINAS: tab Tahunan, Riwayat, dan Catat Perawatan (akses penuh) ===== */
+    function kdrTahunDipilih() {
+      var sel = document.getElementById("kdrTahun");
+      var sekarang = new Date().getFullYear();
+      if (!sel) return sekarang;
+      if (!sel.options.length) {
+        [sekarang - 1, sekarang, sekarang + 1].forEach(function(t) {
+          sel.add(new Option(t, t, t === sekarang, t === sekarang));
+        });
+      }
+      return sel.value;
+    }
+
+    function pilihTabKendaraan(tab) {
+      if (!bolehUbahKendaraan()) tab = "harian";
+      var panel = { harian: "kdrPanelHarian", tahunan: "kdrPanelTahunan", riwayat: "kdrPanelRiwayat" };
+      Object.keys(panel).forEach(function(k) {
+        document.getElementById(panel[k]).style.display = k === tab ? "" : "none";
+      });
+      document.querySelectorAll("[data-kdrfilter]").forEach(function(el) {
+        el.style.display = el.getAttribute("data-kdrfilter") === tab ? "" : "none";
+      });
+      document.querySelectorAll(".kdr-tab").forEach(function(b) {
+        b.classList.toggle("aktif", b.getAttribute("data-kdrtab") === tab);
+      });
+    }
+
+    function kdrIsiFilterDirektorat() {
+      var sel = document.getElementById("kdrFilterDir");
+      if (!sel) return;
+      var lama = sel.value;
+      var daftar = [];
+      STATE_KENDARAAN.units.forEach(function(u) {
+        if (u.pengguna_unit && daftar.indexOf(u.pengguna_unit) === -1) daftar.push(u.pengguna_unit);
+      });
+      sel.length = 1;
+      daftar.sort().forEach(function(d) { sel.add(new Option(d, d)); });
+      sel.value = daftar.indexOf(lama) !== -1 ? lama : "";
+    }
+
+    function renderTahunanKendaraan() {
+      var tbody = document.getElementById("kdrTahunanBody");
+      if (!tbody) return;
+      var jenis = document.getElementById("kdrJenisTahunan").value;
+      var rows = STATE_KENDARAAN.tahunan.filter(function(r) { return !jenis || r.jenis === jenis; });
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="19" class="kdr-kosong">Belum ada data matriks tahunan.</td></tr>';
+        return;
+      }
+      var kelas = { DONE: "done", PLANNED: "plan", DUE_NOW: "due", OVERDUE: "over", URGENT: "over" };
+      tbody.innerHTML = rows.map(function(r, i) {
+        var bulan = (r.months || []).map(function(m) {
+          var teks = (m.label && m.label !== "-") ? escapeHtml(m.label) : "—";
+          return '<td><span class="kdr-m ' + (kelas[m.status] || "none") + '" title="' + teks + '">' + teks + '</span></td>';
+        }).join("");
+        return '<tr><td class="drv-col-no">' + (i + 1) + '</td>' +
+          '<td><span class="drv-plat-badge">' + escapeHtml(r.no_polisi) + '</span></td>' +
+          '<td>' + escapeHtml(r.jenis) + '</td>' +
+          '<td>' + escapeHtml(r.pengguna_unit || "-") + '</td>' + bulan +
+          '<td><b>' + (Number(r.total_servis) || 0) + '</b></td>' +
+          '<td><b>' + (Number(r.total_oli) || 0) + '</b></td>' +
+          '<td><b>' + (Number(r.total_ban) || 0) + '</b></td></tr>';
+      }).join("");
+    }
+
+    function renderRiwayatKendaraan() {
+      var tbody = document.getElementById("kdrRiwayatBody");
+      if (!tbody) return;
+      var q = document.getElementById("kdrCariRiwayat").value.toLowerCase().trim();
+      var rows = STATE_KENDARAAN.logs.filter(function(l) {
+        return !q || [l.no_polisi, l.direktorat_pengguna, l.jenis_tindakan, l.bengkel_vendor, l.keterangan].join(" ").toLowerCase().indexOf(q) !== -1;
+      });
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="kdr-kosong">Belum ada riwayat perawatan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(function(l, i) {
+        return '<tr><td class="drv-col-no">' + (i + 1) + '</td>' +
+          '<td style="white-space:nowrap;">' + escapeHtml(l.timestamp) + '</td>' +
+          '<td style="white-space:nowrap;"><span class="drv-plat-badge">' + escapeHtml(l.no_polisi) + '</span></td>' +
+          '<td>' + escapeHtml(l.direktorat_pengguna || "-") + '</td>' +
+          '<td><strong>' + escapeHtml(l.jenis_tindakan) + '</strong></td>' +
+          '<td>' + escapeHtml(l.sumber_pengajuan || "-") + '</td>' +
+          '<td>' + escapeHtml(l.km_saat_ini || "-") + '</td>' +
+          '<td>' + escapeHtml(l.bengkel_vendor || "-") + '</td>' +
+          '<td style="white-space:nowrap;">Rp ' + (Number(l.biaya) || 0).toLocaleString("id-ID") + '</td>' +
+          '<td>' + escapeHtml(l.keterangan || "-") + '</td></tr>';
+      }).join("");
+    }
+
+    var rwtUnitAktif = null;
+
+    function rwtStatus(msg, jenis) {
+      var el = document.getElementById("rwtStatus");
+      el.textContent = msg || "";
+      el.className = "fm-status" + (jenis ? " " + jenis : "");
+    }
+
+    function bukaFormRawat(idUnit) {
+      if (!bolehUbahKendaraan()) return;
+      var u = STATE_KENDARAAN.units.filter(function(x) { return String(x.id_unit) === String(idUnit); })[0];
+      if (!u) return;
+      rwtUnitAktif = u;
+      var d = new Date();
+      document.getElementById("rwtUnit").value = u.no_polisi + " — " + u.jenis + " (" + (u.pengguna_unit || "-") + ")";
+      document.getElementById("rwtJenis").selectedIndex = 0;
+      document.getElementById("rwtSumber").selectedIndex = 0;
+      document.getElementById("rwtTanggal").value = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+      document.getElementById("rwtKm").value = "";
+      document.getElementById("rwtBengkel").value = "";
+      document.getElementById("rwtBiaya").value = "0";
+      document.getElementById("rwtKet").value = "";
+      document.getElementById("rwtReset").checked = true;
+      document.getElementById("rwtBtnSimpan").disabled = false;
+      rwtStatus("", "");
+      document.getElementById("modalRawat").classList.add("aktif");
+    }
+
+    function tutupFormRawat() {
+      document.getElementById("modalRawat").classList.remove("aktif");
+      rwtUnitAktif = null;
+    }
+
+    async function simpanRawat() {
+      var u = rwtUnitAktif;
+      if (!u || !bolehUbahKendaraan()) return;
+      var nilai = function(id) { return document.getElementById(id).value.trim(); };
+      if (!nilai("rwtTanggal")) { rwtStatus("Tanggal pelaksanaan wajib diisi.", "err"); return; }
+      var btn = document.getElementById("rwtBtnSimpan");
+      btn.disabled = true;
+      rwtStatus("Menyimpan...", "");
+      try {
+        await kirimAksiKendaraan({
+          action: "record_maintenance",
+          email: "admin@kantor.go.id",
+          password: "1111",
+          data: {
+            rowIndex: Number(u.rowIndex),
+            id_unit: u.id_unit,
+            no_polisi: u.no_polisi,
+            direktorat_pengguna: u.pengguna_unit,
+            jenis_tindakan: nilai("rwtJenis"),
+            sumber_pengajuan: nilai("rwtSumber"),
+            tanggal_pelaksanaan: nilai("rwtTanggal"),
+            km_saat_ini: nilai("rwtKm"),
+            bengkel_vendor: nilai("rwtBengkel"),
+            biaya: Number(nilai("rwtBiaya")) || 0,
+            keterangan: nilai("rwtKet"),
+            reset_request: document.getElementById("rwtReset").checked
+          }
+        });
+        tutupFormRawat();
+        await muatDataKendaraan();
+      } catch (e) {
+        rwtStatus(e.message, "err");
+        btn.disabled = false;
       }
     }
 
