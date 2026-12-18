@@ -943,6 +943,10 @@
     .fm-grid .kdr-cek { display:flex; flex-direction:row; align-items:center; gap:7px; }
     .fm-grid .kdr-cek input { width:auto; }
   </style>
+  <style id="css-bukusaku">
+    .bs-frame-wrap { width:100%; }
+    #frameBukuSaku { display:block; width:100%; height:calc(100vh - 210px); min-height:560px; border:1px solid #e2e8f0; border-radius:14px; background:#f1f5f9; }
+  </style>
 </head>
 <body>
   <script>if (/[?&]form=vendor-sik(&|$)/.test(location.search)) document.documentElement.classList.add("mode-vendor");</script>
@@ -1645,7 +1649,7 @@
           <div class="hero-top">
             <div>
               <h1>BUKU SAKU BM KPDJP</h1>
-              <p>Panduan standar kerja, tata tertib, etika pelayanan 5S, dan prosedur keselamatan (K3)</p>
+              <p>Informasi gedung, fasilitas, direktori lantai, dan kontak darurat KPDJP</p>
             </div>
             <span class="jam-pill" id="infoWaktuWIBBukuSaku">WIB: --:--:-- • Mode Otomatis</span>
           </div>
@@ -1656,21 +1660,8 @@
           </div>
         </div>
 
-        <div class="info-grid-2">
-          <div class="panel-kartu">
-            <h3>Standar Pelayanan &amp; Disiplin</h3>
-            <p>Pedoman perilaku dan ketertiban seluruh personel operasional Building Management di lingkungan KPDJP.</p>
-            <div class="dok-item"><span><b>Budaya 5S</b></span><span>Senyum, Salam, Sapa, Sopan, Santun</span></div>
-            <div class="dok-item"><span><b>Seragam &amp; Atribut</b></span><span>Wajib rapi, lengkap, dan ID aktif saat bertugas</span></div>
-            <div class="dok-item"><span><b>Poin Pelanggaran &amp; Pembinaan</b></span><span>Tercatat transparan pada menu Poin Pelanggaran</span></div>
-          </div>
-          <div class="panel-kartu">
-            <h3>Prosedur Operasional &amp; K3</h3>
-            <p>Acuan pelaksanaan pekerjaan harian, izin kerja vendor, dan tanggap darurat gedung.</p>
-            <div class="dok-item"><span><b>Keselamatan &amp; Kesehatan Kerja</b></span><span>Gunakan APD sesuai risiko pekerjaan</span></div>
-            <div class="dok-item"><span><b>Izin Kerja (SIK) &amp; Serah Terima</b></span><span>Pastikan dokumen &amp; aset terverifikasi</span></div>
-            <div class="dok-item"><span><b>Pelaporan Rutin</b></span><span>Absensi, temuan engineering, dan laporan berkala</span></div>
-          </div>
+        <div class="bs-frame-wrap">
+          <iframe id="frameBukuSaku" title="Buku Saku Informasi Gedung KPDJP" loading="lazy"></iframe>
         </div>
       </section>
 
@@ -2230,6 +2221,1308 @@
   <div id="sikPrintArea"></div>
 
   
+<script type="text/html" id="tplBukuSaku">
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku Saku Informasi Gedung KPDJP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0a1f44;
+      --blue: #153e75;
+      --blue-mid: #1d4ed8;
+      --sky: #eff6ff;
+      --gold: #eab308;
+      --gold-dark: #ca8a04;
+      --gold-soft: #fef9c3;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --rose: #e11d48;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 6px 24px rgba(10, 31, 68, 0.06);
+      --shadow-hover: 0 12px 28px rgba(10, 31, 68, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header Hero */
+    .hero {
+      background: radial-gradient(circle at 85% 20%, #1e4e8c 0%, var(--navy) 70%);
+      color: #fff;
+      padding: 20px 16px 32px;
+      border-bottom: 4px solid var(--gold);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234,179,8,0.16) 0%, transparent 70%);
+      right: -60px; top: -80px;
+      pointer-events: none;
+    }
+    .hero-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 13px;
+      background: rgba(234, 179, 8, 0.18); border: 1.5px solid var(--gold);
+      display: grid; place-items: center; font-size: 1.4rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .brand h1 { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.78rem; color: #bfdbfe; margin-top: 1px; }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 11px; padding: 9px 15px;
+      font-size: 0.82rem; font-weight: 700; font-family: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold { background: var(--gold); color: var(--navy); box-shadow: 0 4px 12px rgba(234,179,8,0.3); }
+    .btn-gold:hover { background: #facc15; }
+    .btn-glass {
+      background: rgba(255,255,255,0.14); color: #fff;
+      border: 1px solid rgba(255,255,255,0.28); backdrop-filter: blur(8px);
+    }
+    .btn-glass:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+    .btn-glass:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-danger { background: var(--rose); color: #fff; }
+    .btn-success { background: var(--emerald); color: #fff; }
+
+    .container {
+      max-width: 1200px; margin: -18px auto 0;
+      padding: 0 14px; position: relative; z-index: 2;
+    }
+
+    .status-bar {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px 15px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; box-shadow: var(--shadow); margin-bottom: 16px;
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    }
+    .pill-ok { background: var(--emerald-soft); color: #065f46; }
+    .pill-edit { background: var(--gold-soft); color: #854d0e; }
+    .pill-load { background: #e0f2fe; color: #0369a1; }
+    .pill-err { background: #ffe4e6; color: #9f1239; }
+
+    /* Building Tabs */
+    .tab-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .sheet-tab {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; cursor: pointer;
+      text-align: left; transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(10,31,68,0.03);
+    }
+    .sheet-tab:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .sheet-tab.active {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff; border-color: var(--navy);
+      box-shadow: 0 10px 22px rgba(10,31,68,0.2);
+    }
+    .sheet-tab .t-icon { font-size: 1.2rem; margin-bottom: 4px; }
+    .sheet-tab .t-name { font-size: 0.86rem; font-weight: 700; line-height: 1.25; }
+    .sheet-tab .t-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .sheet-tab.active .t-sub { color: #bfdbfe; }
+
+    /* Search & Filter */
+    .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .search-wrap { position: relative; }
+    .search-wrap input {
+      width: 100%; padding: 12px 16px 12px 44px;
+      border: 1.5px solid var(--border); border-radius: 13px;
+      font-size: 0.9rem; font-family: inherit; background: var(--card);
+      outline: none; box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search-wrap input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(21, 62, 117, 0.12);
+    }
+    .search-wrap::before {
+      content: "🔍"; position: absolute; left: 15px; top: 50%;
+      transform: translateY(-50%); font-size: 0.95rem;
+    }
+
+    .sub-filters {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding-bottom: 4px; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .sub-filters::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; padding: 7px 14px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 600; color: var(--text);
+      cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+    }
+    .chip:hover { border-color: var(--blue); color: var(--blue); }
+    .chip.active {
+      background: var(--gold); border-color: var(--gold-dark);
+      color: var(--navy); font-weight: 700;
+      box-shadow: 0 3px 10px rgba(234,179,8,0.28);
+    }
+
+    .edit-banner {
+      display: none; background: #fffbeb; border: 1.5px solid #fcd34d;
+      border-radius: 12px; padding: 11px 14px; margin-bottom: 14px;
+      font-size: 0.82rem; color: #78350f;
+    }
+    .edit-banner.show { display: block; }
+
+    .view-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; gap: 8px; flex-wrap: wrap;
+    }
+    .view-toggle {
+      display: inline-flex; background: var(--card);
+      border: 1px solid var(--border); border-radius: 11px; padding: 3px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .view-toggle button {
+      border: none; background: transparent; padding: 6px 12px;
+      border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+      color: var(--muted); cursor: pointer; font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .view-toggle button.active { background: var(--navy); color: #fff; }
+
+    /* Section Header & Cards */
+    .section-block { margin-bottom: 24px; }
+    .section-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.94rem; font-weight: 800; color: #fff;
+      margin-bottom: 14px; padding: 10px 15px;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--blue) 100%);
+      border-left: 5px solid var(--gold);
+      border-radius: 11px;
+      box-shadow: 0 4px 12px rgba(10,31,68,0.12);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--card-accent, #153e75);
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .info-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+    .card-top { display: flex; align-items: flex-start; gap: 12px; }
+    .graphic-badge {
+      width: 48px; height: 48px; border-radius: 13px;
+      background: var(--badge-bg, #eff6ff);
+      border: 1px solid var(--badge-border, #bfdbfe);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .graphic-badge svg { width: 28px; height: 28px; }
+    .card-heading-wrap { flex: 1; min-width: 0; }
+    .card-cat-pill {
+      display: inline-block;
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px;
+      background: var(--pill-bg, #dbeafe); color: var(--pill-text, #1e3a8a);
+      margin-bottom: 3px;
+    }
+    .card-title { font-size: 0.96rem; font-weight: 800; color: var(--navy); line-height: 1.3; }
+    .card-detail {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px;
+      padding: 10px 12px; font-size: 0.82rem; color: #334155; line-height: 1.48;
+      display: flex; align-items: flex-start; gap: 7px;
+      white-space: pre-line; word-break: break-word;
+    }
+    .card-detail.editable { cursor: pointer; border: 1.5px dashed #d97706; background: #fefce8; }
+    .card-detail.editable:hover { background: #fef08a; }
+
+    /* PPT Deck Frame khusus Bagian / Tabel Bawah */
+    .ppt-deck-frame {
+      background: #0d1b34;
+      border: 2px solid var(--navy);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 16px 38px rgba(10, 31, 68, 0.16);
+      margin-bottom: 24px;
+    }
+    .ppt-deck-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+    .ppt-deck-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+    .ppt-deck-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ppt-slide-chip {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.09);
+      color: #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ppt-slide-chip.active {
+      background: var(--gold);
+      color: var(--navy);
+      border-color: var(--gold);
+    }
+
+    .ppt-slide-page {
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+    }
+    .ppt-slide-head {
+      background: linear-gradient(95deg, var(--navy) 0%, var(--blue) 100%);
+      color: #fff;
+      padding: 13px 16px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ppt-slide-head h3 { font-size: 0.96rem; font-weight: 800; }
+    .ppt-slide-badge {
+      background: rgba(234,179,8,0.2);
+      border: 1px solid var(--gold);
+      color: #fef08a;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ppt-slide-content { padding: 14px; background: #f8fafc; }
+
+
+    /* PPT Clean Slide Layout (tanpa kotak kartu terpisah) */
+    .ppt-clean-wrapper {
+      background: #0d1b34;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 14px 34px rgba(10, 31, 68, 0.16);
+      margin-bottom: 22px;
+    }
+    .ppt-clean-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ppt-clean-hint {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fde047;
+    }
+    .ppt-clean-slide {
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      border-top: 5px solid var(--gold);
+    }
+    .ppt-clean-header {
+      background: linear-gradient(90deg, var(--navy) 0%, var(--blue) 100%);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ppt-clean-header h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .ppt-clean-counter {
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(234, 179, 8, 0.22);
+      color: #fef08a;
+      border: 1px solid var(--gold);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ppt-clean-body {
+      padding: 8px 18px 16px;
+      background: #ffffff;
+    }
+    .ppt-clean-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .ppt-clean-row:last-child {
+      border-bottom: none;
+    }
+    .ppt-clean-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 170px;
+      max-width: 38%;
+    }
+    .ppt-clean-bullet {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold-dark);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .ppt-clean-item-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+    .ppt-clean-item-cat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .ppt-clean-right {
+      flex: 1;
+      font-size: 0.84rem;
+      color: #1e293b;
+      line-height: 1.48;
+      white-space: pre-line;
+      word-break: break-word;
+      text-align: left;
+    }
+    .ppt-clean-right.editable {
+      cursor: pointer;
+      background: #fefce8;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--gold-dark);
+    }
+    .ppt-clean-right.editable:hover {
+      background: #fef08a;
+    }
+    .sheet-tab .t-badge-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--sky);
+      border: 1px solid #bfdbfe;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .sheet-tab.active .t-badge-icon {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: var(--gold);
+    }
+    .sheet-tab .t-badge-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding-bottom: 112px;
+      }
+      .tab-row {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 140;
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 7px;
+        margin-bottom: 0;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: rgba(10, 31, 68, 0.97);
+        backdrop-filter: blur(12px);
+        border-top: 2px solid var(--gold);
+        box-shadow: 0 -10px 28px rgba(10, 31, 68, 0.28);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .tab-row::-webkit-scrollbar {
+        display: none;
+      }
+      .sheet-tab {
+        min-width: 112px;
+        flex: 0 0 auto;
+        padding: 7px 10px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.18);
+        color: #f8fafc;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .sheet-tab:hover {
+        transform: none;
+        border-color: var(--gold);
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .sheet-tab.active {
+        background: var(--gold);
+        color: var(--navy);
+        border-color: var(--gold);
+        box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
+      }
+      .sheet-tab .t-badge-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        margin-bottom: 3px;
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+      .sheet-tab.active .t-badge-icon {
+        background: rgba(10, 31, 68, 0.14);
+        border-color: rgba(10, 31, 68, 0.25);
+      }
+      .sheet-tab .t-badge-icon svg {
+        width: 15px;
+        height: 15px;
+      }
+      .sheet-tab .t-name {
+        font-size: 0.74rem;
+        font-weight: 800;
+        line-height: 1.15;
+      }
+      .sheet-tab .t-sub {
+        font-size: 0.63rem;
+        color: #cbd5e1;
+        margin-top: 1px;
+        line-height: 1.15;
+      }
+      .sheet-tab.active .t-sub {
+        color: var(--navy);
+        font-weight: 700;
+      }
+      .toast {
+        bottom: 84px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .ppt-clean-row {
+        flex-direction: column;
+        gap: 5px;
+        padding: 10px 2px;
+      }
+      .ppt-clean-left {
+        max-width: 100%;
+      }
+    }
+
+    /* Table View */
+    .table-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .table-scroll { overflow-x: auto; max-height: 70vh; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 650px; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th {
+      background: var(--navy); color: #fff; position: sticky;
+      top: 0; z-index: 5; font-size: 0.78rem;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    td.editable-td { cursor: pointer; background: #fefce8 !important; }
+    td.editable-td:hover { background: #fef08a !important; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(10,31,68,0.6);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 250; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px; max-width: 460px;
+      width: 100%; padding: 24px; box-shadow: 0 24px 52px rgba(0,0,0,0.26);
+    }
+    .modal h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: 4px; font-weight: 800; }
+    .modal .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+    .modal input, .modal textarea {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 11px 13px; font-size: 0.92rem; font-family: inherit;
+      margin-bottom: 16px; outline: none;
+    }
+    .modal input:focus, .modal textarea:focus { border-color: var(--blue); }
+    .modal textarea { min-height: 120px; resize: vertical; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--navy); color: #fff; padding: 11px 16px;
+      border-radius: 11px; font-size: 0.84rem; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22); display: none; z-index: 300;
+    }
+    .toast.show { display: block; }
+
+    .empty-state {
+      background: var(--card); border: 1px dashed #cbd5e1;
+      border-radius: 14px; padding: 36px 18px; text-align: center;
+      color: var(--muted); font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 16px 14px 26px; }
+      .brand h1 { font-size: 1.04rem; }
+      .brand p { font-size: 0.72rem; }
+      .actions { width: 100%; justify-content: flex-end; }
+      .btn { padding: 8px 12px; font-size: 0.78rem; }
+      .tab-row {
+        display: flex; overflow-x: auto; padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      }
+      .tab-row::-webkit-scrollbar { display: none; }
+      .sheet-tab { min-width: 148px; flex-shrink: 0; padding: 10px 12px; }
+      .cards-grid { grid-template-columns: 1fr; gap: 11px; }
+      .info-card { padding: 13px 14px; }
+      .ppt-deck-frame { padding: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-icon">🏛️</div>
+          <div>
+            <h1>Buku Saku Informasi Gedung KPDJP</h1>
+            <p>Jl. Jend. Gatot Subroto No. 40-42, Senayan, Jakarta Selatan</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-glass" id="btnRefresh" onclick="loadAllData()">↻ Refresh</button>
+          <button type="button" class="btn btn-gold" id="btnAuth" onclick="toggleAuthModal()">🔒 Mode Edit</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <div id="statusText"><span class="pill pill-load">⏳ Menghubungkan ke Google Sheet...</span></div>
+      <div id="editStatus"></div>
+    </div>
+
+    <div class="tab-row" id="sheetTabs"></div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="Cari lantai, masjid, klinik, bank, parkir, genset, lift, atau nomor darurat..." oninput="renderActiveView()" />
+      </div>
+      <div class="sub-filters" id="subFilters"></div>
+    </div>
+
+    <div class="edit-banner" id="editBanner">
+      <strong>Mode Edit BM Aktif:</strong> Klik kotak isi informasi untuk mengubah teks dan menyimpannya langsung ke Google Sheet.
+    </div>
+
+    <div class="view-bar">
+      <div style="font-size:0.84rem; font-weight:700; color:var(--navy);" id="resultInfo">Memuat data...</div>
+      <div class="view-toggle">
+        <button type="button" id="btnViewCards" class="active" onclick="setViewMode('cards')">▦ Kartu</button>
+        <button type="button" id="btnViewTable" onclick="setViewMode('table')">☰ Tabel</button>
+      </div>
+    </div>
+
+    <div id="contentArea">
+      <div class="empty-state">Mengambil data terbaru dari Google Sheet Buku_Saku_Informasi_Gedung_KPDJP-v9...</div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3>Edit Informasi Gedung</h3>
+      <p class="meta" id="editModalMeta"></p>
+      <textarea id="editModalInput" placeholder="Masukkan teks baru..."></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn" style="background:#e2e8f0; color:var(--text);" onclick="closeEditModal()">Batal</button>
+        <button type="button" class="btn btn-success" id="btnSaveCell" onclick="saveCell()">Simpan ke Sheet</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3>Akses Mode Edit BM</h3>
+      <p class="meta">Masukkan sandi untuk mengaktifkan fitur edit langsung dari web ke Google Sheet.</p>
+      <input type="password" id="bmPasswordInput" placeholder="Masukkan sandi edit..." onkeydown="if(event.key==='Enter')loginBM()" />
+      <div class="modal-actions">
+        <button type="button" class="btn" style="background:#e2e8f0; color:var(--text);" onclick="closeAuthModal()">Tutup</button>
+        <button type="button" class="btn btn-gold" onclick="loginBM()">Aktifkan Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz4glkHoUrMcHv7BIr5FoN0ESlcUIME-4qtug0a9lwXdb4tETuV74yGiafmknPk_dxslA/exec';
+    const EDIT_PASSWORD = 'KapalApi';
+
+    const TAB_ICONS = {
+      info: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#153e75" stroke-width="2"/><path d="M12 10.5v6" stroke="#153e75" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.2" r="1.3" fill="#ca8a04"/></svg>`,
+      tower: `<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="3" width="12" height="18" rx="1.5" fill="#153e75"/><rect x="9" y="6" width="2" height="2" fill="#eab308"/><rect x="13" y="6" width="2" height="2" fill="#eab308"/><rect x="9" y="10" width="2" height="2" fill="#ffffff"/><rect x="13" y="10" width="2" height="2" fill="#ffffff"/><rect x="9" y="14" width="2" height="2" fill="#ffffff"/><rect x="13" y="14" width="2" height="2" fill="#ffffff"/><path d="M3 21h18" stroke="#0a1f44" stroke-width="2" stroke-linecap="round"/></svg>`,
+      gear: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="#153e75" stroke-width="2.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/></svg>`,
+      clinic: `<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2.5" fill="#e11d48"/><path d="M12 8.5v7M8.5 12h7" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/></svg>`,
+      library: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5z" fill="#153e75"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5z" fill="#2563eb"/><path d="M7.5 7.5h2M7.5 11h2M14.5 7.5h2M14.5 11h2" stroke="#eab308" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      emergency: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L21.5 20h-19L12 3.5z" fill="#dc2626"/><path d="M12 9.5v5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="#ffffff"/></svg>`
+    };
+
+    const SHEETS = [
+      { key: 'Informasi_Umum_KPDJP', iconKey: 'info', label: 'Info Umum', sub: 'Fasilitas & Kontak' },
+      { key: 'Gedung_Marie_Muhammad', iconKey: 'tower', label: "Gedung Mar'ie Muhammad", sub: '30 Lt • B2–Lt.27' },
+      { key: 'Gedung_Cakti', iconKey: 'gear', label: 'Gedung Cakti', sub: '6 Lt • BAS/MEP' },
+      { key: 'Gedung_Buddhi', iconKey: 'clinic', label: 'Gedung Buddhi', sub: '6 Lt • Poliklinik' },
+      { key: 'Gedung_Bhakti', iconKey: 'library', label: 'Gedung Bhakti', sub: '16 Lt • Layanan' },
+      { key: '__DARURAT__', iconKey: 'emergency', label: 'Darurat', sub: 'Tanggap Darurat' }
+    ];
+
+    const THEMES = {
+      ibadah: { accent: '#059669', bg: '#ecfdf5', border: '#a7f3d0', pillBg: '#d1fae5', pillText: '#065f46', svg: `<svg viewBox="0 0 32 32" fill="none"><path d="M16 4c-3.5 3.2-7 6.3-7 11h14c0-4.7-3.5-7.8-7-11z" fill="#059669"/><rect x="7" y="15" width="18" height="12" rx="2" fill="#047857"/><path d="M13 27v-6a3 3 0 0 1 6 0v6" fill="#fef08a"/></svg>` },
+      kesehatan: { accent: '#e11d48', bg: '#fff1f2', border: '#fecdd3', pillBg: '#ffe4e6', pillText: '#9f1239', svg: `<svg viewBox="0 0 32 32" fill="none"><rect x="4" y="8" width="24" height="18" rx="4" fill="#e11d48"/><rect x="13.5" y="12" width="5" height="10" rx="1" fill="#fff"/><rect x="11" y="14.5" width="10" height="5" rx="1" fill="#fff"/></svg>` },
+      taman: { accent: '#16a34a', bg: '#f0fdf4', border: '#bbf7d0', pillBg: '#dcfce7', pillText: '#166534', svg: `<svg viewBox="0 0 32 32" fill="none"><rect x="14.5" y="18" width="3" height="10" rx="1" fill="#78350f"/><circle cx="16" cy="12" r="7" fill="#16a34a"/></svg>` },
+      bank: { accent: '#2563eb', bg: '#eff6ff', border: '#bfdbfe', pillBg: '#dbeafe', pillText: '#1e40af', svg: `<svg viewBox="0 0 32 32" fill="none"><path d="M16 4l12 6H4l12-6z" fill="#1d4ed8"/><rect x="6" y="12" width="3" height="10" fill="#2563eb"/><rect x="14.5" y="12" width="3" height="10" fill="#2563eb"/><rect x="23" y="12" width="3" height="10" fill="#2563eb"/><rect x="4" y="23" width="24" height="3.5" rx="1" fill="#0a1f44"/></svg>` },
+      makan: { accent: '#d97706', bg: '#fffbeb', border: '#fde68a', pillBg: '#fef3c7', pillText: '#92400e', svg: `<svg viewBox="0 0 32 32" fill="none"><path d="M8 6v8a3 3 0 0 0 6 0V6" stroke="#d97706" stroke-width="2" stroke-linecap="round"/><line x1="11" y1="6" x2="11" y2="26" stroke="#d97706" stroke-width="2" stroke-linecap="round"/><path d="M22 6v20M22 6c3 0 4 4 4 8h-4" stroke="#b45309" stroke-width="2" stroke-linecap="round"/></svg>` },
+      ibu: { accent: '#db2777', bg: '#fdf2f8', border: '#fbcfe8', pillBg: '#fce7f3', pillText: '#9d174d', svg: `<svg viewBox="0 0 32 32" fill="none"><circle cx="13" cy="9" r="3.5" fill="#db2777"/><circle cx="21" cy="12" r="2.5" fill="#f472b6"/><path d="M7 26v-5a6 6 0 0 1 12 0v5" fill="#ec4899"/></svg>` },
+      difabel: { accent: '#0284c7', bg: '#f0f9ff', border: '#bae6fd', pillBg: '#e0f2fe', pillText: '#075985', svg: `<svg viewBox="0 0 32 32" fill="none"><circle cx="14" cy="7" r="2.5" fill="#0284c7"/><path d="M13 11v8h7l3 6" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round"/><path d="M11 16a5.5 5.5 0 1 0 7 6.5" stroke="#0369a1" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+      logistik: { accent: '#92400e', bg: '#fef3c7', border: '#fcd34d', pillBg: '#fde68a', pillText: '#78350f', svg: `<svg viewBox="0 0 32 32" fill="none"><path d="M16 4l11 5.5v13L16 28 5 22.5v-13L16 4z" fill="#b45309"/></svg>` },
+      parkir: { accent: '#153e75', bg: '#eff6ff', border: '#bfdbfe', pillBg: '#dbeafe', pillText: '#1e3a8a', svg: `<svg viewBox="0 0 32 32" fill="none"><rect x="4" y="5" width="24" height="22" rx="5" fill="#153e75"/><path d="M12 22V10h5.5a3.5 3.5 0 0 1 0 7H12" stroke="#eab308" stroke-width="2.6" stroke-linecap="round"/></svg>` },
+      darurat: { accent: '#dc2626', bg: '#fef2f2', border: '#fecaca', pillBg: '#fee2e2', pillText: '#991b1b', svg: `<svg viewBox="0 0 32 32" fill="none"><path d="M16 4l12 22H4L16 4z" fill="#dc2626"/><rect x="15" y="12" width="2" height="7" rx="1" fill="#fff"/><circle cx="16" cy="22" r="1.4" fill="#fff"/></svg>` },
+      default: { accent: '#153e75', bg: '#eff6ff', border: '#bfdbfe', pillBg: '#dbeafe', pillText: '#1e3a8a', svg: `<svg viewBox="0 0 32 32" fill="none"><rect x="6" y="6" width="20" height="22" rx="2" fill="#153e75"/><rect x="10" y="10" width="3" height="3" fill="#eab308"/><rect x="15" y="10" width="3" height="3" fill="#eab308"/><rect x="20" y="10" width="3" height="3" fill="#eab308"/><rect x="10" y="16" width="3" height="3" fill="#fff"/><rect x="15" y="16" width="3" height="3" fill="#fff"/><rect x="20" y="16" width="3" height="3" fill="#fff"/></svg>` }
+    };
+
+    function pickTheme(cat, title, detail) {
+      const t = `${cat} ${title} ${detail}`.toLowerCase();
+      if (t.includes('masjid') || t.includes('mushola') || t.includes('peribadatan')) return THEMES.ibadah;
+      if (t.includes('klinik') || t.includes('poliklinik') || t.includes('kesehatan') || t.includes('ambulans')) return THEMES.kesehatan;
+      if (t.includes('taman') || t.includes('ruang terbuka') || t.includes('plaza')) return THEMES.taman;
+      if (t.includes('bank') || t.includes('atm') || t.includes('perbankan')) return THEMES.bank;
+      if (t.includes('kantin') || t.includes('konsumsi') || t.includes('koperasi')) return THEMES.makan;
+      if (t.includes('daycare') || t.includes('laktasi') || t.includes('ibu') || t.includes('anak')) return THEMES.ibu;
+      if (t.includes('difabel') || t.includes('kursi roda') || t.includes('aksesibilitas')) return THEMES.difabel;
+      if (t.includes('kurir') || t.includes('logistik') || t.includes('ekspedisi')) return THEMES.logistik;
+      if (t.includes('parkir') || t.includes('srp')) return THEMES.parkir;
+      if (t.includes('darurat') || t.includes('gangguan') || t.includes('keamanan') || t.includes('evakuasi') || t.includes('kebakaran')) return THEMES.darurat;
+      return THEMES.default;
+    }
+
+    let appData = { sheets: {}, updatedAt: null };
+    let activeSheet = SHEETS[0].key;
+    let activeSectionFilter = 'SEMUA';
+    let bottomSlideIdx = 0;
+    let viewMode = 'cards';
+    let isEditMode = sessionStorage.getItem('kpdjp_bm_edit') === '1';
+    let editTarget = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSheetTabs();
+      updateEditUI();
+      loadAllData();
+    });
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.background = isError ? 'var(--rose)' : 'var(--navy)';
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('btnViewCards').classList.toggle('active', mode === 'cards');
+      document.getElementById('btnViewTable').classList.toggle('active', mode === 'table');
+      renderActiveView();
+    }
+
+    function renderSheetTabs() {
+      const el = document.getElementById('sheetTabs');
+      el.innerHTML = '';
+      SHEETS.forEach(s => {
+        const isEmergencyTab = s.key === '__DARURAT__';
+        const isActive = isEmergencyTab
+          ? (activeSheet === 'Informasi_Umum_KPDJP' && /darurat/i.test(activeSectionFilter))
+          : (activeSheet === s.key && !(s.key === 'Informasi_Umum_KPDJP' && /darurat/i.test(activeSectionFilter)));
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sheet-tab' + (isActive ? ' active' : '');
+        const svgLogo = TAB_ICONS[s.iconKey] || TAB_ICONS.info;
+        btn.innerHTML = `
+          <span class="t-badge-icon">${svgLogo}</span>
+          <div class="t-name">${escapeHtml(s.label)}</div>
+          <div class="t-sub">${escapeHtml(s.sub)}</div>
+        `;
+        btn.onclick = () => {
+          if (isEmergencyTab) {
+            activeSheet = 'Informasi_Umum_KPDJP';
+            const infoRows = (appData.sheets && appData.sheets['Informasi_Umum_KPDJP']) || [];
+            const parsedInfo = parseSheetRows(infoRows);
+            const emergSec = parsedInfo.sections.find(sec => /darurat|gangguan|keamanan|evakuasi|kebakaran/i.test(sec.title));
+            activeSectionFilter = emergSec ? emergSec.title : 'SEMUA';
+            if (!emergSec) {
+              document.getElementById('searchInput').value = 'darurat';
+            }
+          } else {
+            activeSheet = s.key;
+            activeSectionFilter = 'SEMUA';
+          }
+          bottomSlideIdx = 0;
+          renderSheetTabs();
+          renderActiveView();
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    async function loadAllData() {
+      const status = document.getElementById('statusText');
+      status.innerHTML = '<span class="pill pill-load">⏳ Memuat data terbaru...</span>';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + '?action=getAll&t=' + Date.now(), {
+          redirect: 'follow',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || 'Gagal memuat data');
+        appData = json;
+        const t = json.updatedAt ? new Date(json.updatedAt).toLocaleString('id-ID') : new Date().toLocaleString('id-ID');
+        status.innerHTML = `<span class="pill pill-ok">● Terhubung Live</span> Diperbarui: ${t}`;
+        renderActiveView();
+      } catch (err) {
+        clearTimeout(timer);
+        const msg = err.name === 'AbortError'
+          ? 'Koneksi ke Google Apps Script terlalu lama (timeout 15 detik). Periksa deployment/izin akses Web App.'
+          : err.message;
+        status.innerHTML = `<span class="pill pill-err">● Gagal memuat</span> ${escapeHtml(msg)}`;
+        document.getElementById('contentArea').innerHTML = `<div class="empty-state">Gagal memuat data: ${escapeHtml(msg)}<br><br><button type="button" class="btn btn-gold" onclick="loadAllData()">↻ Coba Muat Ulang</button></div>`;
+      }
+    }
+
+    function isHeaderRow(cells) {
+      const c0 = String(cells[0] || '').trim().toLowerCase();
+      const joined = cells.map(c => String(c || '').trim().toLowerCase()).join(' ');
+      if (c0 === 'no' || c0 === 'no.') return true;
+      return joined.includes('data terpasang') || joined.includes('peruntukan lantai') || joined.includes('kontak / pic') || joined.includes('jenis layanan / kondisi');
+    }
+
+    function parseSheetRows(rows) {
+      if (!rows || rows.length === 0) return { sections: [], headers: [] };
+      let headerIdx = 0;
+      for (let i = 0; i < Math.min(rows.length, 8); i++) {
+        if (rows[i].filter(c => String(c).trim() !== '').length >= 2) { headerIdx = i; break; }
+      }
+      const headers = (rows[headerIdx] || []).map((h, i) => String(h || '').trim() || `Kolom ${i + 1}`);
+      const sections = [];
+      let current = { title: 'Informasi Utama', items: [] };
+
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const nonEmpty = row.filter(c => String(c).trim() !== '');
+        if (nonEmpty.length === 0 || isHeaderRow(row)) continue;
+        if (nonEmpty.length === 1 && String(row[0] || '').trim().length > 2) {
+          if (current.items.length > 0) sections.push(current);
+          current = { title: String(row[0]).trim(), items: [] };
+          continue;
+        }
+        current.items.push({ rowNumber: r + 1, cells: row });
+      }
+      if (current.items.length > 0) sections.push(current);
+      return { sections, headers };
+    }
+
+    function renderSubFilters(sections) {
+      const wrap = document.getElementById('subFilters');
+      wrap.innerHTML = '';
+      if (sections.length <= 1) return;
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'chip' + (activeSectionFilter === 'SEMUA' ? ' active' : '');
+      allBtn.textContent = 'Semua Bagian';
+      allBtn.onclick = () => { activeSectionFilter = 'SEMUA'; bottomSlideIdx = 0; renderActiveView(); renderSheetTabs(); };
+      wrap.appendChild(allBtn);
+
+      sections.forEach(sec => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (activeSectionFilter === sec.title ? ' active' : '');
+        let labelText = sec.title;
+        if (/kontak darurat kawasan/i.test(sec.title)) {
+          labelText = 'Tanggap Darurat';
+        } else if (/direktori lantai|no\.?\s*tlp|tlp\s*unit|tlp\s*security/i.test(sec.title)) {
+          labelText = 'Direktori Lantai dan Telepon / Extension';
+        }
+        btn.textContent = labelText;
+        btn.title = sec.title;
+        btn.onclick = () => { activeSectionFilter = sec.title; bottomSlideIdx = 0; renderActiveView(); renderSheetTabs(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderActiveView() {
+      const rows = (appData.sheets && appData.sheets[activeSheet]) || [];
+      const parsed = parseSheetRows(rows);
+      renderSubFilters(parsed.sections);
+      renderSheetTabs();
+
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filteredSections = parsed.sections
+        .filter(sec => activeSectionFilter === 'SEMUA' || sec.title === activeSectionFilter)
+        .map(sec => ({
+          title: sec.title,
+          items: sec.items.filter(it => !query || it.cells.join(' ').toLowerCase().includes(query))
+        }))
+        .filter(sec => sec.items.length > 0);
+
+      const totalItems = filteredSections.reduce((a, b) => a + b.items.length, 0);
+      document.getElementById('resultInfo').textContent = `${totalItems} item informasi ditampilkan`;
+
+      const area = document.getElementById('contentArea');
+      if (totalItems === 0) {
+        area.innerHTML = '<div class="empty-state">Tidak ada data yang cocok dengan filter atau pencarian saat ini.</div>';
+        return;
+      }
+
+      if (viewMode === 'table') {
+        renderTableView(area, parsed.headers, filteredSections);
+      } else {
+        renderCardsWithBottomPpt(area, parsed.headers, filteredSections);
+      }
+    }
+
+    function extractCardData(cells, headers) {
+      const c0 = String(cells[0] || '').trim();
+      const c1 = String(cells[1] || '').trim();
+      const c2 = String(cells[2] || '').trim();
+      const c3 = String(cells[3] || '').trim();
+      const c4 = String(cells[4] || '').trim();
+      const c5 = String(cells[5] || '').trim();
+
+      if (/^\d+$/.test(c0)) {
+        return {
+          category: 'Spesifikasi',
+          title: c1 || 'Informasi',
+          detail: [c2, c3 ? 'Kontak: ' + c3 : ''].filter(Boolean).join('\n'),
+          editColIndex: 2,
+          editLabel: headers[2] || 'Data Terpasang'
+        };
+      }
+      if (c0 && c1 && c2 && c0.length < 36) {
+        return {
+          category: c0,
+          title: c1,
+          detail: [c2, c3, c4, c5].filter(v => v && v !== '-').join(' • '),
+          editColIndex: 2,
+          editLabel: headers[2] || 'Lokasi / Keterangan'
+        };
+      }
+      return {
+        category: '',
+        title: c0 || c1 || 'Informasi',
+        detail: [c1, c2, c3, c4, c5].filter(v => v && v !== '-').join(' • '),
+        editColIndex: c1 ? 1 : 2,
+        editLabel: headers[c1 ? 1 : 2] || 'Keterangan'
+      };
+    }
+
+    function buildSectionCardsGrid(sec, headers) {
+      const grid = document.createElement('div');
+      grid.className = 'cards-grid';
+
+      sec.items.forEach(item => {
+        const data = extractCardData(item.cells, headers);
+        const theme = pickTheme(data.category, data.title, data.detail);
+
+        const card = document.createElement('div');
+        card.className = 'info-card';
+        card.style.setProperty('--card-accent', theme.accent);
+        card.style.setProperty('--badge-bg', theme.bg);
+        card.style.setProperty('--badge-border', theme.border);
+        card.style.setProperty('--pill-bg', theme.pillBg);
+        card.style.setProperty('--pill-text', theme.pillText);
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="graphic-badge">${theme.svg}</div>
+            <div class="card-heading-wrap">
+              ${data.category ? `<span class="card-cat-pill">${escapeHtml(data.category)}</span>` : ''}
+              <div class="card-title">${escapeHtml(data.title)}</div>
+            </div>
+          </div>
+        `;
+
+        const detailBox = document.createElement('div');
+        detailBox.className = 'card-detail' + (isEditMode ? ' editable' : '');
+        const isPhoneLike = /ext\.|telp|tlp|021|1500|darurat/i.test(data.detail);
+        detailBox.innerHTML = `
+          <span>${isPhoneLike ? '📞' : '📍'}</span>
+          <span>${escapeHtml(data.detail || (isEditMode ? 'Klik untuk mengisi data...' : '-'))}</span>
+        `;
+
+        if (isEditMode) {
+          detailBox.onclick = () => openEditModal(
+            activeSheet,
+            item.rowNumber,
+            data.editColIndex + 1,
+            data.editLabel,
+            item.cells[data.editColIndex] || ''
+          );
+        }
+
+        card.appendChild(detailBox);
+        grid.appendChild(card);
+      });
+
+      return grid;
+    }
+
+    function buildCleanPptSlideView(sec, headers, slideIdx, totalSlides) {
+      const wrap = document.createElement('div');
+      wrap.className = 'ppt-clean-wrapper';
+
+      const controls = document.createElement('div');
+      controls.className = 'ppt-clean-controls';
+      controls.innerHTML = `<div class="ppt-clean-hint">PRESENTASI SLIDE • BAGIAN BAWAH</div>`;
+
+      if (totalSlides > 1) {
+        const nav = document.createElement('div');
+        nav.className = 'ppt-deck-nav';
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'btn btn-glass';
+        prevBtn.style.padding = '5px 10px';
+        prevBtn.style.fontSize = '0.74rem';
+        prevBtn.textContent = '◀';
+        prevBtn.disabled = slideIdx === 0;
+        prevBtn.onclick = () => { bottomSlideIdx--; renderActiveView(); };
+        nav.appendChild(prevBtn);
+
+        for (let idx = 0; idx < totalSlides; idx++) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'ppt-slide-chip' + (idx === slideIdx ? ' active' : '');
+          chip.textContent = `Slide ${idx + 1}`;
+          chip.onclick = () => { bottomSlideIdx = idx; renderActiveView(); };
+          nav.appendChild(chip);
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'btn btn-glass';
+        nextBtn.style.padding = '5px 10px';
+        nextBtn.style.fontSize = '0.74rem';
+        nextBtn.textContent = '▶';
+        nextBtn.disabled = slideIdx >= totalSlides - 1;
+        nextBtn.onclick = () => { bottomSlideIdx++; renderActiveView(); };
+        nav.appendChild(nextBtn);
+
+        controls.appendChild(nav);
+      }
+      wrap.appendChild(controls);
+
+      const slide = document.createElement('div');
+      slide.className = 'ppt-clean-slide';
+      slide.innerHTML = `
+        <div class="ppt-clean-header">
+          <h3>${escapeHtml(sec.title)}</h3>
+          <span class="ppt-clean-counter">SLIDE ${slideIdx + 1} / ${totalSlides} • ${sec.items.length} ITEM</span>
+        </div>
+      `;
+
+      const body = document.createElement('div');
+      body.className = 'ppt-clean-body';
+
+      sec.items.forEach(item => {
+        const data = extractCardData(item.cells, headers);
+        const rowEl = document.createElement('div');
+        rowEl.className = 'ppt-clean-row';
+
+        const leftEl = document.createElement('div');
+        leftEl.className = 'ppt-clean-left';
+        leftEl.innerHTML = `
+          <span class="ppt-clean-bullet"></span>
+          <div>
+            ${data.category ? `<div class="ppt-clean-item-cat">${escapeHtml(data.category)}</div>` : ''}
+            <div class="ppt-clean-item-title">${escapeHtml(data.title)}</div>
+          </div>
+        `;
+
+        const rightEl = document.createElement('div');
+        rightEl.className = 'ppt-clean-right' + (isEditMode ? ' editable' : '');
+        rightEl.textContent = data.detail || (isEditMode ? 'Klik untuk mengisi data...' : '-');
+        if (isEditMode) {
+          rightEl.onclick = () => openEditModal(
+            activeSheet,
+            item.rowNumber,
+            data.editColIndex + 1,
+            data.editLabel,
+            item.cells[data.editColIndex] || ''
+          );
+        }
+
+        rowEl.appendChild(leftEl);
+        rowEl.appendChild(rightEl);
+        body.appendChild(rowEl);
+      });
+
+      slide.appendChild(body);
+      wrap.appendChild(slide);
+      return wrap;
+    }
+
+    function renderCardsWithBottomPpt(area, headers, sections) {
+      area.innerHTML = '';
+
+      if (sections.length === 1) {
+        const block = document.createElement('div');
+        block.className = 'section-block';
+        block.innerHTML = `<div class="section-title">${escapeHtml(sections[0].title)}</div>`;
+        block.appendChild(buildSectionCardsGrid(sections[0], headers));
+        area.appendChild(block);
+        return;
+      }
+
+      const topSections = sections.slice(0, -1);
+      const allSections = parseSheetRows((appData.sheets && appData.sheets[activeSheet]) || []).sections;
+      const slidePool = activeSectionFilter === 'SEMUA'
+        ? [allSections[allSections.length - 1]].filter(Boolean).filter(s => sections.some(fs => fs.title === s.title))
+        : sections;
+
+      topSections.forEach(sec => {
+        const block = document.createElement('div');
+        block.className = 'section-block';
+        block.innerHTML = `<div class="section-title">${escapeHtml(sec.title)}</div>`;
+        block.appendChild(buildSectionCardsGrid(sec, headers));
+        area.appendChild(block);
+      });
+
+      if (slidePool.length > 0) {
+        if (bottomSlideIdx >= slidePool.length) bottomSlideIdx = 0;
+        const currentSlide = slidePool[bottomSlideIdx];
+        area.appendChild(buildCleanPptSlideView(currentSlide, headers, bottomSlideIdx, slidePool.length));
+      }
+    }
+
+    function renderTableView(area, headers, sections) {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-card';
+      const scroll = document.createElement('div');
+      scroll.className = 'table-scroll';
+      const table = document.createElement('table');
+
+      table.innerHTML = `<thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`;
+      const tbody = document.createElement('tbody');
+
+      sections.forEach(sec => {
+        if (sections.length > 1) {
+          tbody.innerHTML += `<tr><td colspan="${headers.length}" style="font-weight:800; background:#e2e8f0;">${escapeHtml(sec.title)}</td></tr>`;
+        }
+        sec.items.forEach(item => {
+          const tr = document.createElement('tr');
+          for (let c = 0; c < headers.length; c++) {
+            const val = item.cells[c] !== undefined ? String(item.cells[c]) : '';
+            const td = document.createElement('td');
+            td.textContent = val;
+            if (isEditMode) {
+              td.className = 'editable-td';
+              td.onclick = () => openEditModal(activeSheet, item.rowNumber, c + 1, headers[c], val);
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        });
+      });
+
+      table.appendChild(tbody);
+      scroll.appendChild(table);
+      wrap.appendChild(scroll);
+      area.innerHTML = '';
+      area.appendChild(wrap);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function updateEditUI() {
+      const btn = document.getElementById('btnAuth');
+      const st = document.getElementById('editStatus');
+      const banner = document.getElementById('editBanner');
+      if (isEditMode) {
+        btn.textContent = '✕ Keluar Mode Edit';
+        btn.className = 'btn btn-danger';
+        st.innerHTML = '<span class="pill pill-edit">✎ Mode Edit Aktif</span>';
+        banner.classList.add('show');
+      } else {
+        btn.textContent = '🔒 Mode Edit';
+        btn.className = 'btn btn-gold';
+        st.innerHTML = '';
+        banner.classList.remove('show');
+      }
+    }
+
+    function toggleAuthModal() {
+      if (isEditMode) {
+        isEditMode = false;
+        sessionStorage.removeItem('kpdjp_bm_edit');
+        updateEditUI();
+        renderActiveView();
+        showToast('Keluar dari Mode Edit');
+        return;
+      }
+      document.getElementById('bmPasswordInput').value = '';
+      document.getElementById('authModal').classList.add('open');
+      setTimeout(() => document.getElementById('bmPasswordInput').focus(), 100);
+    }
+
+    function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
+
+    function loginBM() {
+      if (document.getElementById('bmPasswordInput').value === EDIT_PASSWORD) {
+        isEditMode = true;
+        sessionStorage.setItem('kpdjp_bm_edit', '1');
+        closeAuthModal();
+        updateEditUI();
+        renderActiveView();
+        showToast('Mode Edit berhasil diaktifkan');
+      } else {
+        showToast('Sandi salah!', true);
+      }
+    }
+
+    function openEditModal(sheet, row, col, colLabel, currentVal) {
+      editTarget = { sheet, row, col };
+      document.getElementById('editModalMeta').textContent = `${sheet} • ${colLabel} (Baris ${row}, Kolom ${col})`;
+      document.getElementById('editModalInput').value = currentVal;
+      document.getElementById('editModal').classList.add('open');
+      setTimeout(() => document.getElementById('editModalInput').focus(), 100);
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('open');
+      editTarget = null;
+    }
+
+    async function saveCell() {
+      if (!editTarget) return;
+      const newVal = document.getElementById('editModalInput').value;
+      const btn = document.getElementById('btnSaveCell');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'updateCell', sheet: editTarget.sheet, row: editTarget.row, col: editTarget.col, value: newVal })
+        });
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || 'Gagal menyimpan');
+        const { sheet: s, row, col } = editTarget;
+        if (!appData.sheets[s][row - 1]) appData.sheets[s][row - 1] = [];
+        appData.sheets[s][row - 1][col - 1] = newVal;
+        closeEditModal();
+        renderActiveView();
+        showToast('Berhasil disimpan ke Google Sheet');
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan ke Sheet';
+      }
+    }
+  <\/script>
+</body>
+</html>
+
+</script>
 <script>
     const KATA_SANDI_LOGIN = "KapalApi";
     const BATAS_MENIT_TIDAK_AKTIF = 5;
@@ -2316,6 +3609,7 @@
         pesanSalah.style.display = "none";
         bukaDashboardSesudahLogin();
         if (divisiRoleAktif()) muatUlangDataSesuaiRole();
+        else { terapkanCacheJumlahGudang(); muatJumlahGudang(true); }
         if (typeof mulaiAutoRefresh === "function") mulaiAutoRefresh();
       } else {
         pesanSalah.textContent = pilih ? "Kata sandi salah. Silakan coba lagi." : "Pilih akses login terlebih dahulu.";
@@ -4347,6 +5641,50 @@
       }
     }
 
+    /* Jumlah barang Engineering & Housekeeping untuk lencana menu: hanya tab master, tanpa menunggu halaman Gudang dibuka */
+    var CACHE_JML_GUDANG_KEY = "cacheJumlahGudangKpdjp_v1";
+    var sedangMuatJmlGudang = false;
+    var terakhirMuatJmlGudang = 0;
+
+    function isiLencanaGudang(bag, n) {
+      var el = document.querySelector("[data-cnt-gudang=\"" + bag + "\"]");
+      if (el) el.textContent = n;
+    }
+
+    function terapkanCacheJumlahGudang() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CACHE_JML_GUDANG_KEY) || "null");
+        if (c) Object.keys(SS_GUDANG).forEach(function(b) { if (c[b] != null) isiLencanaGudang(b, c[b]); });
+      } catch (e) {}
+    }
+
+    async function muatJumlahGudang(paksa) {
+      if (sedangMuatJmlGudang || divisiRoleAktif() || localStorage.getItem(KEY_LOGIN) !== "ya") return;
+      if (!paksa && Date.now() - terakhirMuatJmlGudang < 60000) return;
+      sedangMuatJmlGudang = true;
+      try {
+        var hasil = {};
+        await Promise.all(Object.keys(SS_GUDANG).map(async function(b) {
+          try {
+            var d = await ambilTabEngCoba("master", SS_GUDANG[b]);
+            STORE_GUDANG[b].master = d;
+            hasil[b] = (d.rows || []).length;
+            isiLencanaGudang(b, hasil[b]);
+          } catch (e) {}
+        }));
+        terakhirMuatJmlGudang = Date.now();
+        if (Object.keys(hasil).length) {
+          try {
+            var lama = JSON.parse(localStorage.getItem(CACHE_JML_GUDANG_KEY) || "{}");
+            localStorage.setItem(CACHE_JML_GUDANG_KEY, JSON.stringify(Object.assign(lama, hasil)));
+          } catch (e) {}
+        }
+        if (halamanAktif === "gudang" && !sedangMuatEng && dataEng.keluar && dataEng.masuk) renderEng();
+      } finally {
+        sedangMuatJmlGudang = false;
+      }
+    }
+
     function renderTabelGudang() {
       var bag = bagianGudangAktif || (document.getElementById("filterBagianGudang") ? document.getElementById("filterBagianGudang").value : "");
       pakaiBagianEng(bag);
@@ -5004,7 +6342,26 @@
       applySikFilters();
     }
 
+    var sikSedangMuat = false;
+    var sikTerakhirSegar = 0;
+    var SIK_JEDA_BUKA_MS = 30000;      /* buka menu: segarkan jika data lebih tua dari 30 detik */
+    var SIK_INTERVAL_AKTIF_MS = 120000; /* selama halaman SIK terbuka: cek tiap 2 menit */
+
+    function segarkanSikBerkala(jedaMin) {
+      if (sikSedangMuat || document.hidden) return;
+      if (Date.now() - sikTerakhirSegar < jedaMin) return;
+      loadSikData(true, true);
+    }
+
+    setInterval(function() {
+      if (halamanAktif === "surat_izin_vendor") segarkanSikBerkala(SIK_INTERVAL_AKTIF_MS - 5000);
+    }, SIK_INTERVAL_AKTIF_MS);
+    document.addEventListener("visibilitychange", function() {
+      if (!document.hidden && halamanAktif === "surat_izin_vendor") segarkanSikBerkala(SIK_JEDA_BUKA_MS);
+    });
+
     async function loadSikData(paksaSegar, senyap) {
+      if (sikSedangMuat) return;
       var adaCache = false;
       if (!paksaSegar) {
         try {
@@ -5014,7 +6371,7 @@
             if (parsed && Array.isArray(parsed.data) && parsed.data.length) {
               adaCache = true;
               terapkanDataSik(parsed.data, parsed.nextKode || "");
-              if ((Date.now() - (parsed.ts || 0)) < DURASI_CACHE_SIK_MS) return;
+              if ((Date.now() - (parsed.ts || 0)) < DURASI_CACHE_SIK_MS) { sikTerakhirSegar = parsed.ts || 0; return; }
             }
           }
         } catch (e) {}
@@ -5025,10 +6382,12 @@
         tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">Memuat data SIK...</td></tr>';
       }
 
+      sikSedangMuat = true;
       try {
-        const res = await fetchDenganBatasWaktu(SIK_GAS_URL, 5000);
+        const res = await fetchDenganBatasWaktu(SIK_GAS_URL, 8000);
         const json = await res.json();
         if (json && json.status === "success") {
+          sikTerakhirSegar = Date.now();
           var list = json.data || [];
           var nk = json.nextKode || "";
           try {
@@ -5042,6 +6401,8 @@
         if (!adaCache && tbody) {
           tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:#dc2626;">Koneksi data SIK lambat/gagal. Klik Refresh untuk mencoba lagi.</td></tr>';
         }
+      } finally {
+        sikSedangMuat = false;
       }
     }
 
@@ -5527,6 +6888,15 @@
       if (!document.hidden && halamanAktif === "helpdesk") hdMuat(true);
     });
 
+    /* Buku Saku: dimuat sekali saja (lazy) saat menu dibuka, ditanam lewat iframe srcdoc */
+    function muatBukuSaku() {
+      var f = document.getElementById("frameBukuSaku");
+      var t = document.getElementById("tplBukuSaku");
+      if (!f || !t || f.dataset.siap === "1") return;
+      f.srcdoc = t.textContent.replace(/<\\\/script/gi, "<\/script");
+      f.dataset.siap = "1";
+    }
+
     function pindahHalaman(hal) {
       if (hal === "bmn") {
         bukaPortalBmn();
@@ -5555,9 +6925,13 @@
       sinkronSubMenuAktif();
 
       if (halamanAktif === "helpdesk") hdBuka();
+      if (halamanAktif === "buku_saku") muatBukuSaku();
       if (halamanAktif === "pelanggaran" && !semuaPelanggaran.length) muatPelanggaran(false);
       if (halamanAktif === "rekap" && !semuaRekap.length) muatRekap(false);
-      if (halamanAktif === "surat_izin_vendor" && !sikRecords.length) loadSikData(false);
+      if (halamanAktif === "surat_izin_vendor") {
+        if (!sikRecords.length) loadSikData(false);
+        else segarkanSikBerkala(SIK_JEDA_BUKA_MS);
+      }
       if (halamanAktif === "gudang") {
         renderTabelGudang();
         if (!dataEng.master) {
@@ -6731,6 +8105,7 @@
         var s = JSON.parse(localStorage.getItem(CACHE_SIK_KEY) || "null");
         if (s && Array.isArray(s.data) && s.data.length) terapkanDataSik(s.data, s.nextKode || "");
       } catch (e) {}
+      try { terapkanCacheJumlahGudang(); } catch (e) {}
     }
 
     async function refreshSemuaDataSenyap() {
@@ -6741,7 +8116,8 @@
           muat(true, true),
           muatRekap(true, true),
           muatPelanggaran(true, true),
-          loadSikData(true, true)
+          loadSikData(true, true),
+          muatJumlahGudang(true)
         ]);
         terakhirRefreshOtomatis = Date.now();
       } finally {
@@ -6773,6 +8149,7 @@
       tampilkanCacheLangsung();
       refreshSemuaDataSenyap();
       mulaiAutoRefresh();
+      if (localStorage.getItem(KEY_LOGIN) === "ya") muatJumlahGudang(true);
     }
 
     var URL_TULIS = "https://script.google.com/macros/s/AKfycbwPU3rIYPomSGXLFASAlBlSdj3ns-HIJ-Q86nTt8V_7lADXoucCBuOhl6qwIcUgbxBM/exec";
