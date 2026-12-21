@@ -1266,6 +1266,7 @@
     <div class="bar"><button class="act primary" onclick="refreshSemuaDataSenyap()">Refresh Data</button>
     <button class="act tema" onclick="gantiModeTema()">Ganti Tema</button>
     <button class="act tema" onclick="logoutDashboard()">Keluar</button></div></div>
+  <div id="dbLain"></div>
   <div id="dbIsi"></div>
 </section>
       <section id="halamanPersonel" style="display:flex;">
@@ -8628,6 +8629,8 @@
   }
   function dashboard(){
     if(!$("dbIsi")) return;
+    var buka=$("dbIsi").querySelector("details"); buka=buka&&buka.open;
+    setTimeout(function(){var d=$("dbIsi").querySelector("details");if(d&&buka)d.open=true;},0);
     var L=0,P=0,div={};
     dataIndeks.forEach(function(it){
       var d=it.div||"Lainnya";div[d]=div[d]||{t:0,l:0,p:0};div[d].t++;
@@ -8643,7 +8646,7 @@
       '</div><div class="panel-kartu"><h3>Rekap per divisi</h3><table><thead><tr><th>Divisi</th><th>Laki - Laki</th><th>Perempuan</th><th>Total</th></tr></thead><tbody>'+
       Object.keys(div).sort(function(a,b){return div[b].t-div[a].t;}).map(function(d){var x=div[d];
         return '<tr data-div="'+escapeHtml(d)+'" tabindex="0"><td>'+escapeHtml(d)+'<div class="db-bar" style="width:'+Math.round(x.t/total*100)+'%"></div></td><td>'+x.l+"</td><td>"+x.p+"</td><td><b>"+x.t+"</b></td></tr>";}).join("")+
-      '</tbody></table></div><div class="db-grid3">'+panel("Status","Status")+panel("Ukuran baju","Ukuran Baju")+panel("Ukuran celana","Ukuran Celana")+panel("Ukuran sepatu","Ukuran Sepatu")+"</div>";
+      '</tbody></table></div><details class="panel-kartu"><summary><b>Status dan ukuran seragam (klik untuk membuka)</b></summary><div class="db-grid3">'+panel("Status","Status")+panel("Ukuran baju","Ukuran Baju")+panel("Ukuran celana","Ukuran Celana")+panel("Ukuran sepatu","Ukuran Sepatu")+"</div></details>";
   }
   $("dbIsi").addEventListener("click",function(e){
     var k=e.target.closest("[data-hal]"),d=e.target.closest("tr[data-div]");
@@ -8708,5 +8711,102 @@
   if(!MODE_VENDOR_SIK&&localStorage.getItem(KEY_LOGIN)==="ya"&&divisiRoleAktif()!=="Driver") pindahHalaman("dashboard");
 })();
 </script>
+<script>
+/* ===== DASHBOARD: ringkasan penting dari tiap menu ===== */
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var e=function(v){return escapeHtml(v===0?"0":(v||"-"));};
+  function kartu(hal,judul,angka,baris,kosong){
+    return '<div class="panel-kartu klik" tabindex="0" data-hal="'+hal+'"><h3>'+judul+'</h3><div class="db-angka">'+
+      angka.map(function(a){return "<div><b>"+e(a[1])+"</b><small>"+a[0]+"</small></div>";}).join("")+"</div>"+
+      (baris.length?"<table><tbody>"+baris.slice(0,5).map(function(b){return "<tr><td>"+e(b[0])+"</td><td>"+e(b[1])+"</td></tr>";}).join("")+"</tbody></table>":"<p>"+(kosong||"Belum ada data.")+"</p>")+"</div>";
+  }
+  function absensi(){
+    var data=rekapIndeks.map(function(it){
+      var r=it.raw,k=Object.keys(r).filter(function(x){return /persentase/i.test(x);})[0];
+      var n=k?angkaPersen(r[k]):null;
+      if(n!==null&&n<=1&&String(r[k]).indexOf("%")<0) n*=100;
+      return {n:n,nama:rekapNilai(r,["nama","nama pegawai","nama lengkap (sesuai ktp)","nama lengkap"])};
+    }).filter(function(x){return x.n!==null;}).sort(function(a,b){return a.n-b.n;});
+    var f=function(n){return n.toFixed(1).replace(".",",")+"%";};
+    var rata=data.length?f(data.reduce(function(a,b){return a+b.n;},0)/data.length):"-";
+    return kartu("rekap","Kehadiran terendah",[["Rata-rata kehadiran",rata],["Di bawah 90%",data.filter(function(x){return x.n<90;}).length]],
+      data.map(function(x){return [x.nama,f(x.n)];}),"Persentase kehadiran belum termuat.");
+  }
+  function pelanggaran(){
+    var orang={},sp=0;
+    pelanggaranIndeks.forEach(function(it){
+      var k=kunciIdentitasOrang(it.raw);
+      orang[k]=orang[k]||{n:it.raw.Nama,p:0}; orang[k].p+=it.poin||0;
+      if(/SP\s*[123]/i.test(it.raw.Keterangan)) sp++;
+    });
+    var urut=Object.keys(orang).map(function(k){return orang[k];}).sort(function(a,b){return b.p-a.p;});
+    return kartu("pelanggaran","Poin pelanggaran tertinggi",[["Personel tercatat",urut.length],["Catatan SP",sp]],urut.map(function(o){return [o.n,o.p+" poin"];}));
+  }
+  function helpdesk(){
+    var k=hdData.keluhan,l=hdData.laporan,p=hdData.pm,n=function(d){return d.ok?d.rows.length:"...";};
+    var mendesak=k.rows.filter(function(r){return r.kepentingan==="Mendesak";});
+    return kartu("helpdesk","Helpdesk bulan berjalan",[["Keluhan",n(k)],["Laporan",n(l)],["PM",n(p)],["Mendesak",k.ok?mendesak.length:"..."]],
+      mendesak.map(function(r){return [r.uraian,r.gedung];}),k.ok?"Tidak ada keluhan mendesak.":"Memuat data Helpdesk...");
+  }
+  function vendor(){
+    var aktif=sikRecords.filter(function(r){return r.computedStatus==="AKTIF";});
+    return kartu("surat_izin_vendor","Surat izin vendor aktif",[["Aktif",aktif.length],["Total SIK",sikRecords.length]],
+      aktif.map(function(r){return [r.badan||r.nama,r.pekerjaan];}),sikRecords.length?"Tidak ada izin yang aktif.":"Data SIK belum termuat.");
+  }
+  function gudang(){
+    var rendah=[],angka=[];
+    Object.keys(STORE_GUDANG).forEach(function(b){
+      var m=STORE_GUDANG[b].master;
+      angka.push([b,m?(m.rows||[]).length:"..."]);
+      if(!m) return;
+      var h=(m.head||[]).map(function(x){return String(x||"").trim().toLowerCase();});
+      var st=h.findIndex(function(x){return x.indexOf("stok saat")===0||x==="stok"||x.indexOf("sisa stok")>-1;});
+      var mn=h.findIndex(function(x){return x.indexOf("stok minimum")===0||x.indexOf("min")===0||x.indexOf("batas")===0;});
+      var nm=h.findIndex(function(x){return x.indexOf("nama")>-1;});
+      if(st<0||mn<0) return;
+      (m.rows||[]).forEach(function(r){
+        if(String(r[mn]==null?"":r[mn]).trim()!==""&&parseAngka(r[st])<=parseAngka(r[mn])) rendah.push([r[nm<0?1:nm],"sisa "+r[st]]);
+      });
+    });
+    angka.push(["Stok menipis",rendah.length]);
+    return kartu("gudang","Gudang: stok menipis",angka,rendah,STORE_GUDANG.Engineering.master||STORE_GUDANG.Housekeeping.master?"Tidak ada stok menipis pada data yang termuat.":"Memuat data gudang...");
+  }
+  function kendaraan(){
+    var u=STATE_KENDARAAN.units;
+    var perlu=u.filter(function(x){return String(x.request_pegawai||"").toLowerCase()==="urgent request"||
+      [x.status_servis,x.status_oli,x.status_ban].some(function(s){return s&&(s.level==="danger"||s.level==="warning");});});
+    return kartu("kendaraan","Kendaraan perlu tindakan",[["Total armada",u.length||"..."],["Perlu tindakan",u.length?perlu.length:"..."]],
+      perlu.map(function(x){return [x.no_polisi,x.merk_tipe];}),u.length?"Semua kendaraan aman.":"Memuat data kendaraan...");
+  }
+  var terakhir="",sudahMinta=false;
+  function gambar(){
+    if(halamanAktif!=="dashboard"||localStorage.getItem(KEY_LOGIN)!=="ya") return;
+    var penuh=!divisiRoleAktif();
+    if(!sudahMinta){
+      sudahMinta=true;
+      hdIsiRentangAwal();
+      ["keluhan","laporan","pm"].forEach(function(t){hdMuat(true,false,t);});
+      if(penuh){muatJumlahGudang(true);muatDataKendaraan();}
+    }
+    var html='<div class="db-modul">'+absensi()+pelanggaran()+helpdesk()+vendor()+(penuh?gudang()+kendaraan():"")+"</div>";
+    if(html!==terakhir){terakhir=html;$("dbLain").innerHTML=html;}
+  }
+  $("dbLain").addEventListener("click",function(ev){var k=ev.target.closest("[data-hal]");if(k)pindahHalaman(k.dataset.hal);});
+  $("dbLain").addEventListener("keydown",function(ev){if(ev.key==="Enter")ev.target.click();});
+  setInterval(gambar,1500); gambar();
+})();
+</script>
+<style>
+.db-modul{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}
+#dbLain .panel-kartu{cursor:pointer;margin:0}
+#dbLain .panel-kartu:hover{border-color:var(--accent-gold)}
+#dbLain table{table-layout:fixed;border-spacing:0}
+#dbLain td{padding:5px 0;border-bottom:1px solid var(--border);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#dbLain td:last-child{text-align:right;width:38%}
+.db-angka{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:8px}
+.db-angka b{display:block;font-size:20px}
+.db-angka small{color:var(--muted)}
+</style>
 </body>
 </html>
