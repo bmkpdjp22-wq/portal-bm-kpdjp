@@ -9007,246 +9007,298 @@
   });
 })();
 </script>
-<!-- ===== MODUL SDM RINGKAS (10 KOLOM) + MODAL DETAIL LENGKAP SAAT KLIK BARIS ===== -->
+<!-- ===== MODUL DATA SDM RINGKAS (10 KOLOM) + MODAL DETAIL LENGKAP SAAT BARIS DIKLIK ===== -->
 <style>
-  #halamanPersonel table tbody tr {
+  /* Penanda baris tabel SDM bisa diklik */
+  #halamanPersonel tbody tr {
     cursor: pointer;
-    transition: background 0.14s ease;
+    transition: background-color 0.14s ease;
   }
-  #halamanPersonel table tbody tr:hover td {
-    background: rgba(234, 179, 8, 0.12) !important;
+  #halamanPersonel tbody tr:hover {
+    background-color: rgba(234, 179, 8, 0.12) !important;
   }
-  .modal-detail-sdm-bg {
+
+  /* Modal Detail Lengkap SDM */
+  .sdm-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(11, 28, 61, 0.62);
+    background: rgba(11, 28, 61, 0.58);
     backdrop-filter: blur(2px);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 9999;
+    z-index: 99999;
     padding: 16px;
   }
-  .modal-detail-sdm-box {
+  .sdm-modal-overlay.show {
+    display: flex;
+  }
+  .sdm-modal-card {
     background: var(--card, #ffffff);
     color: var(--text, #0f172a);
-    border: 1px solid var(--border, #cbd5e1);
-    border-top: 5px solid var(--accent-gold, #eab308);
+    border: 1px solid var(--border, #e2e8f0);
+    border-top: 5px solid #0b1c3d;
     border-radius: 14px;
     width: 100%;
-    max-width: 720px;
+    max-width: 780px;
     max-height: 88vh;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
     overflow: hidden;
   }
-  .modal-detail-sdm-head {
+  .sdm-modal-head {
+    padding: 16px 20px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    padding: 14px 18px;
+    align-items: flex-start;
+    gap: 12px;
     border-bottom: 1px solid var(--border, #e2e8f0);
-    background: #0b1c3d;
+    background: linear-gradient(135deg, #0b1c3d 0%, #163366 100%);
     color: #ffffff;
   }
-  .modal-detail-sdm-head h3 {
+  .sdm-modal-title {
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
+    font-weight: 800;
     color: #facc15;
   }
-  .modal-detail-sdm-head small {
-    display: block;
-    font-size: 11.5px;
+  .sdm-modal-sub {
+    margin: 4px 0 0;
+    font-size: 12px;
     color: #e2e8f0;
-    margin-top: 2px;
   }
-  .modal-detail-sdm-close {
+  .sdm-modal-close {
     background: rgba(255, 255, 255, 0.14);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 8px;
-    padding: 5px 11px;
-    font-size: 12px;
-    font-weight: 700;
+    padding: 6px 11px;
+    font-weight: 800;
     cursor: pointer;
+    font-size: 12px;
   }
-  .modal-detail-sdm-body {
-    padding: 16px 18px;
+  .sdm-modal-close:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+  .sdm-modal-body {
+    padding: 16px 20px;
     overflow-y: auto;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 14px;
   }
-  .detail-sdm-item {
-    background: var(--bg, #f8fafc);
+  .sdm-detail-item {
     border: 1px solid var(--border, #e2e8f0);
-    border-radius: 9px;
-    padding: 8px 11px;
+    border-radius: 10px;
+    padding: 9px 12px;
+    background: var(--bg, #f8fafc);
   }
-  .detail-sdm-label {
+  .sdm-detail-label {
     font-size: 10.5px;
     font-weight: 800;
     color: var(--muted, #64748b);
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
-  .detail-sdm-val {
+  .sdm-detail-val {
     font-size: 12.5px;
     font-weight: 600;
     color: var(--text, #0f172a);
     word-break: break-word;
   }
-  @media (max-width: 600px) {
-    .modal-detail-sdm-body {
-      grid-template-columns: 1fr;
-    }
+  .sdm-modal-foot {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border, #e2e8f0);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: var(--card, #ffffff);
+  }
+  @media (max-width: 640px) {
+    .sdm-modal-body { grid-template-columns: 1fr; }
   }
 </style>
 
-<div id="modalDetailSDM" class="modal-detail-sdm-bg" onclick="if(event.target===this) tutupDetailSDM()">
-  <div class="modal-detail-sdm-box">
-    <div class="modal-detail-sdm-head">
+<!-- Popup Modal Detail Lengkap -->
+<div class="sdm-modal-overlay" id="modalDetailSdmLengkap" onclick="if(event.target===this) tutupDetailSdmLengkap()">
+  <div class="sdm-modal-card">
+    <div class="sdm-modal-head">
       <div>
-        <h3 id="modalDetailSDMNama">Detail Lengkap Personel</h3>
-        <small id="modalDetailSDMSub">Klik tombol Tutup atau area luar untuk kembali ke tabel</small>
+        <h3 class="sdm-modal-title" id="sdmDetailJudul">Detail Lengkap Personel</h3>
+        <p class="sdm-modal-sub" id="sdmDetailSub">NIP: - • Divisi: -</p>
       </div>
-      <button type="button" class="modal-detail-sdm-close" onclick="tutupDetailSDM()">✕ Tutup</button>
+      <button type="button" class="sdm-modal-close" onclick="tutupDetailSdmLengkap()">✕ Tutup</button>
     </div>
-    <div class="modal-detail-sdm-body" id="modalDetailSDMBody"></div>
+    <div class="sdm-modal-body" id="sdmDetailBody"></div>
+    <div class="sdm-modal-foot">
+      <button type="button" class="btn-mini utama" onclick="tutupDetailSdmLengkap()">Tutup</button>
+    </div>
   </div>
 </div>
 
 <script>
 (function () {
-  /* Daftar kolom ringkas yang BOLEH tampil di tabel utama SDM */
-  var POLA_KOLOM_TAMPIL = [
-    /^no$|^nomor$/i,
-    /^nip$/i,
-    /nama.*ktp|nama lengkap|^nama$/i,
-    /^jabatan$/i,
-    /^divisi$|^devisi$/i,
-    /jenis\s*kelamin|^gender$|^jk$/i,
-    /ukuran\s*baju/i,
-    /ukuran\s*celana/i,
-    /ukuran\s*sepatu/i
+  /* Daftar 10 kolom ringkas yang tampil di tabel SDM */
+  var KOLOM_RINGKAS_SDM = [
+    { label: "No",            alias: ["nomor", "no"] },
+    { label: "NIP",           alias: ["nip", "nik", "id karyawan", "no induk"] },
+    { label: "Nama Sesuai KTP", alias: ["nama sesuai ktp", "nama lengkap", "nama"] },
+    { label: "Jabatan",       alias: ["jabatan", "posisi"] },
+    { label: "Divisi",        alias: ["divisi", "devisi", "unit"] },
+    { label: "Jenis Kelamin", alias: ["jenis kelamin", "gender", "jk"] },
+    { label: "Ukuran Baju",   alias: ["ukuran baju", "baju", "size baju"] },
+    { label: "Ukuran Celana", alias: ["ukuran celana", "celana", "size celana"] },
+    { label: "Ukuran Sepatu", alias: ["ukuran sepatu", "sepatu", "size sepatu"] },
+    { label: "Status",        alias: ["status", "status karyawan", "status aktif"] }
   ];
 
-  function apakahKolomTampil(namaKolom) {
-    var bersih = String(namaKolom || "").replace(/\s+/g, " ").trim();
-    return POLA_KOLOM_TAMPIL.some(function (re) { return re.test(bersih); });
+  function normalisasiTeks(str) {
+    return String(str == null ? "" : str)
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
   }
 
-  function escapeHtml(s) {
-    return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  function cariNilaiKolom(obj, daftarAlias, fallback) {
+    var keys = Object.keys(obj || {});
+    for (var i = 0; i < daftarAlias.length; i++) {
+      var target = normalisasiTeks(daftarAlias[i]);
+      for (var j = 0; j < keys.length; j++) {
+        var kNorm = normalisasiTeks(keys[j]);
+        if (kNorm === target) {
+          var v = obj[keys[j]];
+          if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
+        }
+      }
+    }
+    /* Pencarian parsial jika nama header sedikit berbeda di Google Sheet */
+    for (var i2 = 0; i2 < daftarAlias.length; i2++) {
+      var target2 = normalisasiTeks(daftarAlias[i2]);
+      if (target2.length < 4) continue;
+      for (var j2 = 0; j2 < keys.length; j2++) {
+        var kNorm2 = normalisasiTeks(keys[j2]);
+        if (kNorm2.indexOf(target2) !== -1) {
+          var v2 = obj[keys[j2]];
+          if (v2 !== undefined && v2 !== null && String(v2).trim() !== "") return String(v2).trim();
+        }
+      }
+    }
+    return fallback !== undefined ? fallback : "-";
   }
 
-  window.tutupDetailSDM = function () {
-    var m = document.getElementById("modalDetailSDM");
-    if (m) m.style.display = "none";
-  };
+  /* Fungsi buka modal data lengkap */
+  window.bukaDetailSdmLengkap = function (rowObj, indeksBaris) {
+    var modal = document.getElementById("modalDetailSdmLengkap");
+    var judul = document.getElementById("sdmDetailJudul");
+    var sub = document.getElementById("sdmDetailSub");
+    var body = document.getElementById("sdmDetailBody");
+    if (!modal || !body || !rowObj) return;
 
-  window.bukaDetailSDM = function (objData) {
-    var modal = document.getElementById("modalDetailSDM");
-    var body = document.getElementById("modalDetailSDMBody");
-    var judul = document.getElementById("modalDetailSDMNama");
-    var sub = document.getElementById("modalDetailSDMSub");
-    if (!modal || !body || !objData) return;
+    var nama = cariNilaiKolom(rowObj, ["nama sesuai ktp", "nama lengkap", "nama"], "Detail Personel");
+    var nip = cariNilaiKolom(rowObj, ["nip", "nik"], "-");
+    var divisi = rowObj._divTerdeteksi || cariNilaiKolom(rowObj, ["divisi", "devisi"], "-");
 
-    var nama = objData["Nama Sesuai KTP"] || objData["Nama Lengkap"] || objData["Nama"] || "Detail Personel";
-    var nip = objData["NIP"] || "-";
-    var div = objData["Divisi"] || objData["Devisi"] || objData._divTerdeteksi || "-";
-    if (judul) judul.textContent = nama;
-    if (sub) sub.textContent = "NIP: " + nip + "  •  Divisi: " + div;
+    judul.textContent = nama;
+    sub.textContent = "No: " + (indeksBaris + 1) + " • NIP: " + nip + " • Divisi: " + divisi;
 
-    var keys = Object.keys(objData).filter(function (k) {
-      return k.charAt(0) !== "_";
-    });
+    var daftarKolom = Array.isArray(window.kolomList) && window.kolomList.length
+      ? window.kolomList
+      : Object.keys(rowObj).filter(function (k) { return k.charAt(0) !== "_"; });
 
-    body.innerHTML = keys.map(function (k) {
-      var v = objData[k];
-      if (v === undefined || v === null || String(v).trim() === "") v = "-";
-      return '<div class="detail-sdm-item">' +
-        '<div class="detail-sdm-label">' + escapeHtml(k) + '</div>' +
-        '<div class="detail-sdm-val">' + escapeHtml(v) + '</div>' +
-        '</div>';
+    body.innerHTML = daftarKolom.map(function (k) {
+      var val = rowObj[k];
+      if ((k.toLowerCase() === "divisi" || k.toLowerCase() === "devisi") && (!val || val === "-")) {
+        val = rowObj._divTerdeteksi || "-";
+      }
+      var tampil = (val !== undefined && val !== null && String(val).trim() !== "") ? String(val) : "-";
+      return (
+        '<div class="sdm-detail-item">' +
+        '  <div class="sdm-detail-label">' + String(k).replace(/</g, "&lt;") + '</div>' +
+        '  <div class="sdm-detail-val">' + tampil.replace(/</g, "&lt;") + '</div>' +
+        '</div>'
+      );
     }).join("");
 
-    modal.style.display = "flex";
+    modal.classList.add("show");
   };
 
-  /* Sembunyikan kolom selain daftar ringkas pada tabel SDM & pasang klik baris */
-  function terapkanFilterKolomSDM() {
+  window.tutupDetailSdmLengkap = function () {
+    var modal = document.getElementById("modalDetailSdmLengkap");
+    if (modal) modal.classList.remove("show");
+  };
+
+  /* Terapkan tampilan 10 kolom ringkas pada tabel halamanPersonel */
+  window.terapkanTabelSdmRingkas = function () {
     var sec = document.getElementById("halamanPersonel");
     if (!sec) return;
-    var tabel = sec.querySelector("table");
-    if (!tabel) return;
+    var table = sec.querySelector("table");
+    if (!table) return;
+    var thead = table.querySelector("thead");
+    var tbody = table.querySelector("tbody");
+    if (!thead || !tbody) return;
 
-    var thList = Array.from(tabel.querySelectorAll("thead th"));
-    if (!thList.length) return;
+    var dataFilter = Array.isArray(window.hasilTerakhir) ? window.hasilTerakhir : [];
+    if (!dataFilter.length && tbody.querySelectorAll("tr").length > 0) return;
 
-    var indeksTampil = [];
-    thList.forEach(function (th, idx) {
-      var teks = th.innerText || th.textContent || "";
-      if (apakahKolomTampil(teks)) {
-        th.style.display = "";
-        indeksTampil.push(idx);
-      } else {
-        th.style.display = "none";
-      }
-    });
+    /* Tulis ulang header menjadi tepat 10 kolom */
+    thead.innerHTML =
+      "<tr>" +
+      KOLOM_RINGKAS_SDM.map(function (k) {
+        return "<th>" + k.label + "</th>";
+      }).join("") +
+      "</tr>";
 
-    /* Jika tidak ada yang cocok sama sekali, jangan sembunyikan apa pun agar tabel aman */
-    if (!indeksTampil.length) {
-      thList.forEach(function (th) { th.style.display = ""; });
+    /* Batasi baris tampil sesuai batasTampil (default 10) */
+    var batas = typeof window.batasTampil === "number" ? window.batasTampil : 10;
+    var dataPotong = dataFilter.slice(0, batas);
+
+    if (!dataPotong.length) {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:18px;color:var(--muted);">Tidak ada data personel yang sesuai filter.</td></tr>';
       return;
     }
 
-    var rows = Array.from(tabel.querySelectorAll("tbody tr"));
-    rows.forEach(function (tr, rowIdx) {
-      var tds = Array.from(tr.querySelectorAll("td"));
-      if (tds.length <= 1) return; /* baris pesan kosong */
+    tbody.innerHTML = "";
+    dataPotong.forEach(function (row, idx) {
+      var tr = document.createElement("tr");
+      tr.title = "Klik untuk melihat data lengkap " + cariNilaiKolom(row, ["nama sesuai ktp", "nama"], "");
+      tr.innerHTML = KOLOM_RINGKAS_SDM.map(function (col) {
+        var val = "-";
+        if (col.label === "No") {
+          val = String(idx + 1);
+        } else if (col.label === "Divisi") {
+          val = row._divTerdeteksi || cariNilaiKolom(row, col.alias, "-");
+        } else {
+          val = cariNilaiKolom(row, col.alias, "-");
+        }
+        return "<td>" + String(val).replace(/</g, "&lt;") + "</td>";
+      }).join("");
 
-      tds.forEach(function (td, idx) {
-        td.style.display = indeksTampil.indexOf(idx) !== -1 ? "" : "none";
+      tr.addEventListener("click", function () {
+        window.bukaDetailSdmLengkap(row, idx);
       });
-
-      if (!tr.dataset.sdmClickReady) {
-        tr.dataset.sdmClickReady = "1";
-        tr.title = "Klik untuk melihat data lengkap personel";
-        tr.addEventListener("click", function () {
-          /* Utamakan data asli dari array hasilTerakhir jika tersedia */
-          if (Array.isArray(window.hasilTerakhir) && window.hasilTerakhir[rowIdx]) {
-            window.bukaDetailSDM(window.hasilTerakhir[rowIdx]);
-            return;
-          }
-          /* Fallback: ambil semua pasangan header -> isi sel baris ini (termasuk kolom tersembunyi) */
-          var obj = {};
-          thList.forEach(function (th, i) {
-            var label = (th.innerText || th.textContent || "").replace(/\s+/g, " ").trim();
-            if (label) obj[label] = tds[i] ? (tds[i].innerText || "").trim() : "-";
-          });
-          window.bukaDetailSDM(obj);
-        });
-      }
+      tbody.appendChild(tr);
     });
-  }
+  };
 
-  /* Jalankan otomatis saat halaman selesai dimuat & setiap kali tabel di-render ulang / difilter */
-  document.addEventListener("DOMContentLoaded", function () {
-    terapkanFilterKolomSDM();
-    var sec = document.getElementById("halamanPersonel");
-    if (sec && window.MutationObserver) {
-      var obs = new MutationObserver(function () {
-        terapkanFilterKolomSDM();
-      });
-      obs.observe(sec, { childList: true, subtree: true });
+  /* Kaitkan otomatis setiap kali fungsi render tabel SDM bawaan dijalankan */
+  ["renderTabel", "terapkanFilter", "cariData", "muatData"].forEach(function (namaFn) {
+    if (typeof window[namaFn] === "function") {
+      var fnAsli = window[namaFn];
+      window[namaFn] = function () {
+        var hasil = fnAsli.apply(this, arguments);
+        setTimeout(window.terapkanTabelSdmRingkas, 30);
+        return hasil;
+      };
     }
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(window.terapkanTabelSdmRingkas, 300);
+    /* Tutup modal dengan tombol ESC */
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") window.tutupDetailSdmLengkap();
+    });
   });
 })();
 </script>
