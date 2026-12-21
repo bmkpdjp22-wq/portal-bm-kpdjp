@@ -8645,7 +8645,7 @@
     $("dbIsi").innerHTML='<h2 class="db-judul">👥 Data Personel</h2><div class="db-atas"><div class="panel-kartu db-donat"><div class="donat" style="background:conic-gradient(#2563eb 0 '+pl+'%,#ec4899 '+pl+'% 100%)"><span><b>'+total+'</b><small>personel</small></span></div><p><i style="background:#2563eb"></i>Laki - Laki '+pl+'%<br><i style="background:#ec4899"></i>Perempuan '+(total?100-pl:0)+'%</p></div><div class="kpi-grid">'+kpi.map(function(k){
       return '<div class="kpi klik" data-hal="'+k[2]+'"><div class="k-label">'+k[0]+'</div><div class="k-val">'+k[1]+"</div></div>";}).join("")+
       '</div></div><div class="panel-kartu"><h3>Rekap per divisi</h3><table><thead><tr><th>Divisi</th><th>Laki - Laki</th><th>Perempuan</th><th>Total</th></tr></thead><tbody>'+
-      Object.keys(div).sort(function(a,b){return div[b].t-div[a].t;}).map(function(d){var x=div[d];
+      Object.keys(div).sort(function(a,b){var u=function(x){var i=URUTAN_DIVISI.indexOf(x);return i<0?99:i;};return u(a)-u(b);}).map(function(d){var x=div[d];
         return '<tr data-div="'+escapeHtml(d)+'" tabindex="0"><td>'+escapeHtml(d)+'<div class="db-bar" style="width:'+Math.round(x.t/total*100)+'%"></div></td><td>'+x.l+"</td><td>"+x.p+"</td><td><b>"+x.t+"</b></td></tr>";}).join("")+
       '</tbody></table></div><details class="panel-kartu"><summary><b>Status dan ukuran seragam (klik untuk membuka)</b></summary><div class="db-grid3">'+panel("Status","Status")+panel("Ukuran baju","Ukuran Baju")+panel("Ukuran celana","Ukuran Celana")+panel("Ukuran sepatu","Ukuran Sepatu")+"</div></details>";
   }
@@ -8865,6 +8865,36 @@
 #dbLain tr{counter-increment:no}
 #dbLain td:first-child::before{content:counter(no);display:inline-block;width:19px;height:19px;margin-right:8px;border-radius:50%;text-align:center;line-height:19px;font-size:10px;font-weight:800;color:#fff;background:var(--w)}
 @media(max-width:800px){.db-atas,.db-modul{grid-template-columns:1fr}}
+</style>
+<style id="cssRingkas">
+#halamanDashboard .hero{padding:10px 14px}
+#halamanDashboard .hero h1{font-size:17px}
+.db-judul{font-size:14px;margin:2px 0 6px}
+#halamanDashboard .panel-kartu{padding:10px 12px;margin-bottom:8px;border-radius:10px}
+#halamanDashboard .db-atas{grid-template-columns:230px 1fr;gap:8px;margin-bottom:8px}
+#halamanDashboard .db-atas>*{margin:0}
+#halamanDashboard .db-donat{flex-direction:row;gap:12px}
+.donat{width:88px;height:88px;flex-shrink:0}
+.donat span{width:62px;height:62px}
+.donat b{font-size:17px}.donat small{font-size:9.5px}
+#halamanDashboard .db-donat p{margin:0;font-size:11px;white-space:nowrap}
+#dbIsi .kpi-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+#dbIsi .kpi{padding:6px 10px;border-left-width:4px}
+#dbIsi .k-val{font-size:20px}
+#halamanDashboard h3{font-size:13px;margin-bottom:4px}
+#dbIsi th,#dbIsi td{padding:3px 8px;font-size:11.5px}
+#dbIsi .db-bar{height:4px;margin-top:2px}
+.db-modul{gap:8px;margin-bottom:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.db-modul{grid-template-columns:1fr}}
+#dbLain .panel-kartu{padding:0 10px 6px;margin:0}
+#dbLain h3{margin:0 -10px 6px;padding:6px 10px}
+.db-angka{gap:5px;margin-bottom:3px}
+.db-angka>div{padding:2px 4px;border-radius:7px}
+.db-angka b{font-size:16px}.db-angka small{font-size:10px}
+#dbLain td{padding:2px 0;font-size:11px}
+#dbLain td:first-child::before{width:15px;height:15px;line-height:15px;font-size:9px;margin-right:6px}
+#dbLain p{font-size:11px;margin:4px 0}
+@media(max-width:900px){#halamanDashboard .db-atas{grid-template-columns:1fr}#dbIsi .kpi-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </body>
 </html>
