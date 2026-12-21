@@ -8808,5 +8808,36 @@
 .db-angka b{display:block;font-size:20px}
 .db-angka small{color:var(--muted)}
 </style>
+<datalist id="dlCrew"><option value="Teknisi Senior"><option value="Anggota VIP"><option value="HK Area Umum"><option value="Sopir Eselon"></datalist>
+<datalist id="dlArea"><option value="Gedung Mar'ie Muhammad"><option value="Gedung Cakti"><option value="Gedung Buddhi"><option value="Gedung Bhakti"></datalist>
+<script>
+/* ===== ISIAN TAMBAHAN: Jabatan Crew, Lokasi Area, Lokasi Kerja (lantai) ===== */
+(function(){
+  var BARU=["Jabatan Crew","Lokasi Area","Lokasi Kerja"];
+  BARU.forEach(function(k){if(KOLOM_UTAMA.indexOf(k)===-1) KOLOM_UTAMA.push(k);});
+  var lama=bukaFormPersonel;
+  bukaFormPersonel=function(row){
+    lama(row);
+    if(!formAktif) return;
+    formAktif.fields.forEach(function(f,i){
+      var el=document.getElementById("fm_"+i);
+      if(!el) return;
+      if(f.k==="Jabatan Crew") el.setAttribute("list","dlCrew");
+      if(f.k==="Lokasi Area"){el.setAttribute("list","dlArea");el.placeholder="Pilih gedung, atau ketik divisi untuk teknisi";}
+      if(f.k==="Lokasi Kerja"){
+        el.inputMode="numeric";el.placeholder="Nomor lantai, angka saja";
+        el.oninput=function(){el.value=el.value.replace(/\D/g,"");};
+      }
+    });
+    var simpan=formAktif.simpan;
+    formAktif.simpan=async function(nilai){
+      var lt=String(nilai["Lokasi Kerja"]||"").trim();
+      if(lt&&!/^\d+$/.test(lt)) throw new Error("Lokasi Kerja hanya boleh diisi angka lantai.");
+      return simpan(nilai);
+    };
+  };
+  if(semuaData.length) prosesDataArray(semuaData,"(dari cache)");
+})();
+</script>
 </body>
 </html>
