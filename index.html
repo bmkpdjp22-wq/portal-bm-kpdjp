@@ -1267,8 +1267,8 @@
     <div class="bar"><button class="act primary" onclick="refreshSemuaDataSenyap()">Refresh Data</button>
     <button class="act tema" onclick="gantiModeTema()">Ganti Tema</button>
     <button class="act tema" onclick="logoutDashboard()">Keluar</button></div></div>
-  <div id="dbLain"></div>
   <div id="dbIsi"></div>
+  <div id="dbLain"></div>
 </section>
       <section id="halamanPersonel" style="display:flex;">
         <div class="hero">
@@ -8639,12 +8639,12 @@
     });
     var total=semuaData.length;
     var poin=pelanggaranIndeks.reduce(function(a,b){return a+(b.poin||0);},0);
-    var kpi=[["Total personel",total,"personel"],["Laki - Laki",L,"personel"],["Perempuan",P,"personel"],["Jumlah divisi",Object.keys(div).length,"personel"],
-      ["Data rekap absensi",semuaRekap.length,"rekap"],["Catatan pelanggaran",pelanggaranIndeks.length,"pelanggaran"],["Total poin pelanggaran",poin,"pelanggaran"]];
+    var kpi=[["Total personel",total,"personel"],["Laki - Laki",L,"personel"],["Perempuan",P,"personel"],["Jumlah divisi",Object.keys(div).length,"personel"]];
     $("dbInfo").textContent=total?"Ringkasan "+total+" personel. Klik kartu atau divisi untuk melihat datanya.":"Data personel belum termuat.";
-    $("dbIsi").innerHTML='<div class="kpi-grid">'+kpi.map(function(k){
+    var pl=total?Math.round(L/total*100):0;
+    $("dbIsi").innerHTML='<h2 class="db-judul">👥 Data Personel</h2><div class="db-atas"><div class="panel-kartu db-donat"><div class="donat" style="background:conic-gradient(#2563eb 0 '+pl+'%,#ec4899 '+pl+'% 100%)"><span><b>'+total+'</b><small>personel</small></span></div><p><i style="background:#2563eb"></i>Laki - Laki '+pl+'%<br><i style="background:#ec4899"></i>Perempuan '+(total?100-pl:0)+'%</p></div><div class="kpi-grid">'+kpi.map(function(k){
       return '<div class="kpi klik" data-hal="'+k[2]+'"><div class="k-label">'+k[0]+'</div><div class="k-val">'+k[1]+"</div></div>";}).join("")+
-      '</div><div class="panel-kartu"><h3>Rekap per divisi</h3><table><thead><tr><th>Divisi</th><th>Laki - Laki</th><th>Perempuan</th><th>Total</th></tr></thead><tbody>'+
+      '</div></div><div class="panel-kartu"><h3>Rekap per divisi</h3><table><thead><tr><th>Divisi</th><th>Laki - Laki</th><th>Perempuan</th><th>Total</th></tr></thead><tbody>'+
       Object.keys(div).sort(function(a,b){return div[b].t-div[a].t;}).map(function(d){var x=div[d];
         return '<tr data-div="'+escapeHtml(d)+'" tabindex="0"><td>'+escapeHtml(d)+'<div class="db-bar" style="width:'+Math.round(x.t/total*100)+'%"></div></td><td>'+x.l+"</td><td>"+x.p+"</td><td><b>"+x.t+"</b></td></tr>";}).join("")+
       '</tbody></table></div><details class="panel-kartu"><summary><b>Status dan ukuran seragam (klik untuk membuka)</b></summary><div class="db-grid3">'+panel("Status","Status")+panel("Ukuran baju","Ukuran Baju")+panel("Ukuran celana","Ukuran Celana")+panel("Ukuran sepatu","Ukuran Sepatu")+"</div></details>";
@@ -8790,7 +8790,7 @@
       ["keluhan","laporan","pm"].forEach(function(t){hdMuat(true,false,t);});
       if(penuh){muatJumlahGudang(true);muatDataKendaraan();}
     }
-    var html='<div class="db-modul">'+absensi()+pelanggaran()+helpdesk()+vendor()+(penuh?gudang()+kendaraan():"")+"</div>";
+    var html='<h2 class="db-judul">📊 Ringkasan operasional</h2><div class="db-modul">'+absensi()+pelanggaran()+helpdesk()+(penuh?gudang():"")+vendor()+(penuh?kendaraan():"")+"</div>";
     if(html!==terakhir){terakhir=html;$("dbLain").innerHTML=html;}
   }
   $("dbLain").addEventListener("click",function(ev){var k=ev.target.closest("[data-hal]");if(k)pindahHalaman(k.dataset.hal);});
@@ -8840,5 +8840,31 @@
   if(semuaData.length) prosesDataArray(semuaData,"(dari cache)");
 })();
 </script>
+<style id="cssCantik">
+.db-judul{font-size:16px;margin:6px 0 10px}
+.db-atas{display:grid;grid-template-columns:260px 1fr;gap:12px;margin-bottom:12px}
+#halamanDashboard .db-atas>*{margin:0}
+.db-donat{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donat{width:150px;height:150px;border-radius:50%;display:grid;place-items:center}
+.donat span{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}
+.donat b{font-size:28px}.donat small{color:var(--muted)}
+.db-donat p{margin:12px 0 0}.db-donat i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#dbIsi .kpi-grid{margin:0;grid-template-columns:repeat(2,1fr)}
+#dbIsi .kpi{--w:#2563eb;display:flex;flex-direction:column;justify-content:center;border-left:6px solid var(--w);background:linear-gradient(120deg,color-mix(in srgb,var(--w) 14%,var(--card)),var(--card))}
+#dbIsi .kpi:nth-child(2){--w:#0891b2}#dbIsi .kpi:nth-child(3){--w:#ec4899}#dbIsi .kpi:nth-child(4){--w:#d97706}
+#dbIsi .k-val{font-size:30px}
+#dbIsi .db-bar{height:9px;background:linear-gradient(90deg,#2563eb,#06b6d4)}
+#dbLain [data-hal]{--w:#059669;padding-top:0;overflow:hidden}
+#dbLain [data-hal=pelanggaran]{--w:#dc2626}#dbLain [data-hal=helpdesk]{--w:#2563eb}#dbLain [data-hal=gudang]{--w:#d97706}#dbLain [data-hal=surat_izin_vendor]{--w:#7c3aed}#dbLain [data-hal=kendaraan]{--w:#0891b2}
+#dbLain h3{margin:0 -16px 12px;padding:12px 16px;color:#fff;background:linear-gradient(120deg,var(--w),color-mix(in srgb,var(--w) 65%,#0b1c3d))}
+#dbLain h3::after{content:" ›";float:right}
+.db-angka{gap:8px}
+.db-angka>div{flex:1;text-align:center;padding:8px 6px;border-radius:10px;background:color-mix(in srgb,var(--w) 12%,var(--card))}
+.db-angka b{font-size:24px;color:color-mix(in srgb,var(--w) 80%,var(--text))}
+#dbLain tbody{counter-reset:no}
+#dbLain tr{counter-increment:no}
+#dbLain td:first-child::before{content:counter(no);display:inline-block;width:19px;height:19px;margin-right:8px;border-radius:50%;text-align:center;line-height:19px;font-size:10px;font-weight:800;color:#fff;background:var(--w)}
+@media(max-width:800px){.db-atas,.db-modul{grid-template-columns:1fr}}
+</style>
 </body>
 </html>
