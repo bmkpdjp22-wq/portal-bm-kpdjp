@@ -8546,5 +8546,466 @@
       };
     };
 </script>
+<!-- ===== MODUL TAMBAHAN: DASHBOARD REKAPITULASI, TAMPILAN RINGKAS, EXPORT EXCEL & PDF ===== -->
+<style>
+  .dash-rekap-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .dash-rekap-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent-gold);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .dash-rekap-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(11, 28, 61, 0.1);
+  }
+  .dash-rekap-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .dash-rekap-val {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 4px 0 2px;
+  }
+  .dash-rekap-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .dash-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 12px;
+  }
+  .dash-bar-name {
+    width: 145px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .dash-bar-track {
+    flex: 1;
+    height: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .dash-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0b1c3d 0%, #eab308 100%);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .dash-bar-num {
+    width: 68px;
+    text-align: right;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .btn-export-excel {
+    background: #15803d !important;
+    color: #ffffff !important;
+    border-color: #166534 !important;
+  }
+  .btn-export-pdf {
+    background: #b91c1c !important;
+    color: #ffffff !important;
+    border-color: #991b1b !important;
+  }
+  @media (max-width: 960px) {
+    .dash-rekap-grid { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .dash-rekap-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+(function () {
+  /* =========================================================================
+     1. TAMPILAN DATA RINGKAS (secukupnya: 10 baris di awal, lengkap saat diklik)
+     ========================================================================= */
+  try {
+    if (typeof BATAS_AWAL !== "undefined") {
+      batasTampil = 10;
+    }
+    if (typeof BATAS_PELANGGARAN_AWAL !== "undefined") {
+      batasPelanggaranTampil = 10;
+    }
+  } catch (e) {}
+
+  /* =========================================================================
+     2. FUNGSI DOWNLOAD EXCEL & PDF SESUAI DATA YANG SEDANG DIFILTER
+     ========================================================================= */
+  function ambilTabelAktif() {
+    var mapHalaman = {
+      personel: { id: "halamanPersonel", nama: "Data_Personel_BM_KPDJP", judul: "DATA PERSONEL BM KPDJP" },
+      rekap: { id: "halamanRekap", nama: "Rekap_Absensi_BM_KPDJP", judul: "REKAP ABSENSI BM KPDJP" },
+      pelanggaran: { id: "halamanPelanggaran", nama: "Poin_Pelanggaran_BM_KPDJP", judul: "POIN PELANGGARAN BM KPDJP" },
+      helpdesk: { id: "halamanHelpdesk", nama: "Helpdesk_BM_KPDJP", judul: "HELPDESK BM KPDJP" },
+      gudang: { id: "halamanGudang", nama: "Gudang_BM_KPDJP", judul: "GUDANG BM KPDJP" },
+      surat_izin_vendor: { id: "halamanSuratIzinVendor", nama: "SIK_Vendor_BM_KPDJP", judul: "SURAT IZIN KERJA (SIK) VENDOR" },
+      kendaraan: { id: "halamanKendaraan", nama: "Kendaraan_Dinas_BM_KPDJP", judul: "MONITORING KENDARAAN DINAS" }
+    };
+    var cfg = mapHalaman[window.halamanAktif] || mapHalaman.personel;
+    var sec = document.getElementById(cfg.id);
+    if (!sec) return null;
+
+    var tabel = null;
+    if (window.halamanAktif === "helpdesk") {
+      var wrap = sec.querySelector('.box:not([style*="display:none"]):not([style*="display: none"]) table');
+      tabel = wrap;
+    } else if (window.halamanAktif === "kendaraan") {
+      var panel = sec.querySelector('.kdr-panel:not([style*="display:none"]):not([style*="display: none"]) table');
+      tabel = panel;
+    } else {
+      tabel = sec.querySelector("table");
+    }
+    if (!tabel) return null;
+    return { tabel: tabel, nama: cfg.nama, judul: cfg.judul };
+  }
+
+  function ambilDataFilterLengkap(jenis) {
+    if (jenis === "personel" && Array.isArray(window.hasilTerakhir) && Array.isArray(window.kolomList)) {
+      return {
+        headers: window.kolomList,
+        rows: window.hasilTerakhir.map(function (r, idx) {
+          return window.kolomList.map(function (k) {
+            if (k.toLowerCase() === "nomor") return r[k] || String(idx + 1);
+            if (k.toLowerCase() === "divisi" || k.toLowerCase() === "devisi") return r[k] || r._divTerdeteksi || "-";
+            return r[k] || "-";
+          });
+        })
+      };
+    }
+    if (jenis === "pelanggaran" && Array.isArray(window.hasilPelanggaranTerakhir) && Array.isArray(window.KOLOM_PELANGGARAN)) {
+      return {
+        headers: window.KOLOM_PELANGGARAN,
+        rows: window.hasilPelanggaranTerakhir.map(function (r, idx) {
+          return window.KOLOM_PELANGGARAN.map(function (k) {
+            return k === "No" ? String(idx + 1) : (r[k] || "-");
+          });
+        })
+      };
+    }
+    var info = ambilTabelAktif();
+    if (!info) return { headers: [], rows: [] };
+    var headers = Array.from(info.tabel.querySelectorAll("thead th")).map(function (th) {
+      return th.innerText.replace(/\s+/g, " ").trim();
+    });
+    var rows = Array.from(info.tabel.querySelectorAll("tbody tr")).filter(function (tr) {
+      return tr.style.display !== "none" && tr.querySelectorAll("td").length > 1;
+    }).map(function (tr) {
+      return Array.from(tr.querySelectorAll("td")).map(function (td) {
+        return td.innerText.replace(/\s+/g, " ").trim();
+      });
+    });
+    return { headers: headers, rows: rows };
+  }
+
+  function escapeXml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  window.downloadExcelFiltered = function (jenis) {
+    var tipe = jenis || window.halamanAktif || "personel";
+    var data = ambilDataFilterLengkap(tipe);
+    if (!data.rows.length) {
+      alert("Tidak ada data yang sedang tampil/terfilter untuk diunduh.");
+      return;
+    }
+    var tgl = new Date().toISOString().slice(0, 10);
+    var namaFile = "Export_" + tipe + "_" + tgl + ".xls";
+    var html =
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
+      '<head><meta charset="UTF-8" /></head><body>' +
+      '<h3>EXPORT DATA ' + escapeXml(tipe.toUpperCase()) + ' - BUILDING MANAGEMENT KPDJP</h3>' +
+      '<p>Tanggal Unduh: ' + escapeXml(new Date().toLocaleString("id-ID")) + ' | Jumlah Data: ' + data.rows.length + ' baris</p>' +
+      '<table border="1" style="border-collapse:collapse;font-family:Arial;font-size:11px;">' +
+      '<thead><tr>' +
+      data.headers.map(function (h) {
+        return '<th style="background:#0b1c3d;color:#facc15;padding:6px 8px;">' + escapeXml(h) + '</th>';
+      }).join("") +
+      '</tr></thead><tbody>' +
+      data.rows.map(function (r) {
+        return '<tr>' + r.map(function (c) {
+          return '<td style="padding:5px 7px;">' + escapeXml(c) + '</td>';
+        }).join("") + '</tr>';
+      }).join("") +
+      '</tbody></table></body></html>';
+
+    var blob = new Blob(["\ufeff", html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = namaFile;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+
+  window.downloadPdfFiltered = function (jenis) {
+    var tipe = jenis || window.halamanAktif || "personel";
+    var data = ambilDataFilterLengkap(tipe);
+    if (!data.rows.length) {
+      alert("Tidak ada data yang sedang tampil/terfilter untuk dicetak ke PDF.");
+      return;
+    }
+    var w = window.open("", "_blank", "width=1100,height=720");
+    if (!w) {
+      alert("Pop-up diblokir browser. Izinkan pop-up untuk mencetak / simpan sebagai PDF.");
+      return;
+    }
+    var tgl = new Date().toLocaleString("id-ID");
+    var html =
+      '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8" />' +
+      '<title>PDF_' + escapeXml(tipe) + '_BM_KPDJP</title>' +
+      '<style>' +
+      '@page{size:A4 landscape;margin:10mm;}' +
+      'body{font-family:Arial,sans-serif;font-size:9.5px;color:#0f172a;margin:0;}' +
+      'h2{margin:0 0 3px;font-size:14px;color:#0b1c3d;}' +
+      '.meta{margin:0 0 10px;font-size:10px;color:#475569;}' +
+      'table{width:100%;border-collapse:collapse;}' +
+      'th{background:#0b1c3d;color:#facc15;padding:5px 6px;border:1px solid #cbd5e1;text-align:left;font-size:8.5px;}' +
+      'td{padding:4px 6px;border:1px solid #cbd5e1;vertical-align:top;}' +
+      'tr:nth-child(even) td{background:#f8fafc;}' +
+      '</style></head><body>' +
+      '<h2>BUILDING MANAGEMENT KPDJP • ' + escapeXml(tipe.replace(/_/g, " ").toUpperCase()) + '</h2>' +
+      '<div class="meta">Dicetak: ' + escapeXml(tgl) + ' • Total data sesuai filter: ' + data.rows.length + ' baris</div>' +
+      '<table><thead><tr>' +
+      data.headers.map(function (h) { return '<th>' + escapeXml(h) + '</th>'; }).join("") +
+      '</tr></thead><tbody>' +
+      data.rows.map(function (r) {
+        return '<tr>' + r.map(function (c) { return '<td>' + escapeXml(c) + '</td>'; }).join("") + '</tr>';
+      }).join("") +
+      '</tbody></table>' +
+      '<script>window.onload=function(){window.print();};<\/script>' +
+      '</body></html>';
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+  };
+
+  /* Sisipkan tombol Download Excel & PDF di setiap halaman tabel */
+  function pasangTombolExport() {
+    var daftar = [
+      { id: "halamanPersonel", tipe: "personel" },
+      { id: "halamanRekap", tipe: "rekap" },
+      { id: "halamanPelanggaran", tipe: "pelanggaran" },
+      { id: "halamanHelpdesk", tipe: "helpdesk" },
+      { id: "halamanGudang", tipe: "gudang" },
+      { id: "halamanSuratIzinVendor", tipe: "surat_izin_vendor" },
+      { id: "halamanKendaraan", tipe: "kendaraan" }
+    ];
+    daftar.forEach(function (item) {
+      var sec = document.getElementById(item.id);
+      if (!sec) return;
+      var actions = sec.querySelector(".table-actions");
+      if (!actions || actions.querySelector(".btn-export-excel")) return;
+
+      var bExcel = document.createElement("button");
+      bExcel.type = "button";
+      bExcel.className = "btn-mini btn-export-excel";
+      bExcel.textContent = "⬇ Excel";
+      bExcel.title = "Download Excel sesuai filter aktif";
+      bExcel.onclick = function () { window.downloadExcelFiltered(item.tipe); };
+
+      var bPdf = document.createElement("button");
+      bPdf.type = "button";
+      bPdf.className = "btn-mini btn-export-pdf";
+      bPdf.textContent = "⬇ PDF";
+      bPdf.title = "Download / Cetak PDF sesuai filter aktif";
+      bPdf.onclick = function () { window.downloadPdfFiltered(item.tipe); };
+
+      actions.appendChild(bExcel);
+      actions.appendChild(bPdf);
+    });
+  }
+
+  /* =========================================================================
+     3. DASHBOARD REKAPITULASI DATA (Halaman Pembuka, Jangan Langsung ke Data)
+     ========================================================================= */
+  function buatHalamanDashboardRekap() {
+    var main = document.querySelector(".main");
+    var sideMenu = document.querySelector(".side-menu");
+    if (!main || !sideMenu || document.getElementById("halamanDashboard")) return;
+
+    var grup = document.createElement("div");
+    grup.className = "menu-group";
+    grup.innerHTML =
+      '<button type="button" class="side-menu-btn aktif" id="btnMenuDashboard" onclick="pindahKeDashboardUtama()">' +
+      '<span>Dashboard Rekap</span>' +
+      '</button>';
+    sideMenu.insertBefore(grup, sideMenu.firstChild);
+
+    var sec = document.createElement("section");
+    sec.id = "halamanDashboard";
+    sec.style.display = "flex";
+    sec.innerHTML =
+      '<div class="hero">' +
+      '  <div class="hero-top">' +
+      '    <div>' +
+      '      <h1>DASHBOARD REKAPITULASI BM KPDJP</h1>' +
+      '      <p>Ringkasan seluruh operasional Building Management • Klik kartu untuk masuk ke detail data</p>' +
+      '    </div>' +
+      '    <span class="jam-pill" id="infoWaktuWIBDashboard">WIB: --:--:--</span>' +
+      '  </div>' +
+      '  <div class="bar">' +
+      '    <button class="act primary" onclick="segarkanDashboardRekap()">Refresh Ringkasan</button>' +
+      '    <button class="act tema" onclick="gantiModeTema()">Ganti Tema</button>' +
+      '    <button class="act tema" onclick="logoutDashboard()">Keluar</button>' +
+      '  </div>' +
+      '</div>' +
+
+      '<div class="dash-rekap-grid">' +
+      '  <div class="dash-rekap-card" onclick="pindahHalaman(\'personel\')">' +
+      '    <div class="dash-rekap-label">Total Personel</div>' +
+      '    <div class="dash-rekap-val" id="drTotalPersonel">0</div>' +
+      '    <div class="dash-rekap-sub" id="drSubGender">L: 0 • P: 0</div>' +
+      '  </div>' +
+      '  <div class="dash-rekap-card" onclick="pindahHalaman(\'pelanggaran\')">' +
+      '    <div class="dash-rekap-label">Catatan Pelanggaran</div>' +
+      '    <div class="dash-rekap-val" id="drTotalPel">0</div>' +
+      '    <div class="dash-rekap-sub">Klik untuk lihat detail</div>' +
+      '  </div>' +
+      '  <div class="dash-rekap-card" onclick="pindahHalaman(\'surat_izin_vendor\')">' +
+      '    <div class="dash-rekap-label">SIK Vendor</div>' +
+      '    <div class="dash-rekap-val" id="drTotalSik">0</div>' +
+      '    <div class="dash-rekap-sub" id="drSubSik">Aktif: 0 • Nonaktif: 0</div>' +
+      '  </div>' +
+      '  <div class="dash-rekap-card" onclick="pindahHalaman(\'helpdesk\')">' +
+      '    <div class="dash-rekap-label">Helpdesk &amp; Gudang</div>' +
+      '    <div class="dash-rekap-val" id="drTotalAkses">7 Divisi</div>' +
+      '    <div class="dash-rekap-sub">Klik buka laporan Helpdesk</div>' +
+      '  </div>' +
+      '</div>' +
+
+      '<div class="info-grid-2">' +
+      '  <div class="panel-kartu">' +
+      '    <h3>Sebaran Personel per Divisi</h3>' +
+      '    <p>Klik nama divisi di samping kiri untuk melihat daftar personelnya secara ringkas.</p>' +
+      '    <div id="drBarDivisi"></div>' +
+      '  </div>' +
+      '  <div class="panel-kartu">' +
+      '    <h3>Akses Cepat Modul</h3>' +
+      '    <p>Pilih modul di bawah untuk langsung menuju tabel data, filter, dan export Excel / PDF.</p>' +
+      '    <div class="dok-item"><span><b>Data Personel</b></span><button class="btn-mini utama" onclick="pindahHalaman(\'personel\')">Buka</button></div>' +
+      '    <div class="dok-item"><span><b>Rekap Absensi</b></span><button class="btn-mini utama" onclick="pindahHalaman(\'rekap\')">Buka</button></div>' +
+      '    <div class="dok-item"><span><b>Poin Pelanggaran</b></span><button class="btn-mini utama" onclick="pindahHalaman(\'pelanggaran\')">Buka</button></div>' +
+      '    <div class="dok-item"><span><b>Surat Izin Vendor (SIK)</b></span><button class="btn-mini utama" onclick="pindahHalaman(\'surat_izin_vendor\')">Buka</button></div>' +
+      '    <div class="dok-item"><span><b>Helpdesk BM</b></span><button class="btn-mini utama" onclick="pindahHalaman(\'helpdesk\')">Buka</button></div>' +
+      '  </div>' +
+      '</div>';
+
+    main.insertBefore(sec, main.firstChild);
+  }
+
+  window.pindahKeDashboardUtama = function () {
+    document.querySelectorAll("main.main > section").forEach(function (s) {
+      s.style.display = s.id === "halamanDashboard" ? "flex" : "none";
+    });
+    document.querySelectorAll(".side-menu-btn").forEach(function (b) {
+      b.classList.toggle("aktif", b.id === "btnMenuDashboard");
+    });
+    window.halamanAktif = "dashboard";
+    window.segarkanDashboardRekap();
+  };
+
+  window.segarkanDashboardRekap = function () {
+    var dataP = Array.isArray(window.semuaData) ? window.semuaData : [];
+    var total = dataP.length;
+    var laki = 0, pr = 0;
+    var perDiv = {};
+    dataP.forEach(function (r) {
+      var g = String(r["Jenis Kelamin"] || "").toLowerCase();
+      if (g.indexOf("laki") !== -1) laki++;
+      else if (g.indexOf("perempuan") !== -1) pr++;
+      var d = r._divTerdeteksi || r["Divisi"] || "Lainnya";
+      perDiv[d] = (perDiv[d] || 0) + 1;
+    });
+
+    var elTotal = document.getElementById("drTotalPersonel");
+    if (elTotal) elTotal.textContent = total;
+    var elSubG = document.getElementById("drSubGender");
+    if (elSubG) elSubG.textContent = "Laki-laki: " + laki + " • Perempuan: " + pr;
+
+    var elPel = document.getElementById("drTotalPel");
+    if (elPel) elPel.textContent = Array.isArray(window.semuaPelanggaran) ? window.semuaPelanggaran.length : 0;
+
+    var sikArr = Array.isArray(window.sikRecords) ? window.sikRecords : [];
+    var sikAktif = sikArr.filter(function (s) { return s.computedStatus === "AKTIF"; }).length;
+    var sikNon = sikArr.length - sikAktif;
+    var elSik = document.getElementById("drTotalSik");
+    if (elSik) elSik.textContent = sikArr.length;
+    var elSubSik = document.getElementById("drSubSik");
+    if (elSubSik) elSubSik.textContent = "Aktif: " + sikAktif + " • Nonaktif: " + sikNon;
+
+    var wrapBar = document.getElementById("drBarDivisi");
+    if (wrapBar) {
+      var divs = Object.keys(perDiv).sort(function (a, b) { return perDiv[b] - perDiv[a]; });
+      if (!divs.length) {
+        wrapBar.innerHTML = '<div style="font-size:12px;color:var(--muted);">Memuat data personel...</div>';
+      } else {
+        wrapBar.innerHTML = divs.map(function (d) {
+          var pct = total > 0 ? Math.round((perDiv[d] / total) * 100) : 0;
+          return '<div class="dash-bar-row">' +
+            '<div class="dash-bar-name">' + d + '</div>' +
+            '<div class="dash-bar-track"><div class="dash-bar-fill" style="width:' + pct + '%;"></div></div>' +
+            '<div class="dash-bar-num">' + perDiv[d] + ' (' + pct + '%)</div>' +
+            '</div>';
+        }).join("");
+      }
+    }
+
+    var jamEl = document.getElementById("infoWaktuWIBDashboard");
+    if (jamEl) {
+      jamEl.textContent = "WIB: " + new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false });
+    }
+  };
+
+  /* Pastikan saat pindahHalaman dipanggil, halamanDashboard ikut disembunyikan */
+  if (typeof window.pindahHalaman === "function") {
+    var _pindahLama = window.pindahHalaman;
+    window.pindahHalaman = function (hal) {
+      var hd = document.getElementById("halamanDashboard");
+      if (hd) hd.style.display = "none";
+      var btnDash = document.getElementById("btnMenuDashboard");
+      if (btnDash) btnDash.classList.remove("aktif");
+      return _pindahLama.apply(this, arguments);
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    buatHalamanDashboardRekap();
+    pasangTombolExport();
+    /* Buka Dashboard Rekap terlebih dahulu (jangan langsung ke tabel data) */
+    if (!/[?&]form=vendor-sik(&|$)/.test(location.search)) {
+      window.pindahKeDashboardUtama();
+      setInterval(function () {
+        if (window.halamanAktif === "dashboard") window.segarkanDashboardRekap();
+      }, 2000);
+    }
+  });
+})();
+</script>
 </body>
 </html>
