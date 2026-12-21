@@ -960,7 +960,8 @@
 #detailIsi.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 16px}
 #detailIsi.detail-grid div{border-bottom:1px solid var(--border);padding-bottom:5px;font-size:13px;word-break:break-word}
 #detailIsi.detail-grid small{display:block;color:var(--muted)}
-#modal .modal-isi{max-height:90vh;overflow:auto}
+#modal .modal-isi,#modalForm .modal-isi{max-height:90vh;overflow:auto}
+#modal .modal-actions,#modalForm .modal-actions{position:sticky;bottom:-20px;background:var(--card);padding:10px 0;border-top:1px solid var(--border)}
 @media(max-width:700px){.wrap{flex-direction:column}.side{position:static;width:100%;height:auto;max-height:45vh}.bar{flex-wrap:wrap}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -4687,7 +4688,7 @@
       if (btnRefresh) btnRefresh.disabled = true;
 
       try {
-        var res = await fetchDenganBatasWaktu(URL_DATA, 5500);
+        var res = await fetchDenganBatasWaktu(URL_DATA, 30000);
         if (!res.ok) throw new Error("HTTP " + res.status);
         var json = await res.json();
         var raw = Array.isArray(json) ? json : (Array.isArray(json && json.data) ? json.data : []);
