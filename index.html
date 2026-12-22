@@ -8579,7 +8579,7 @@
 <script>
 /* ===== TAMBAHAN: Dashboard, tabel ringkas, detail, download Excel/PDF ===== */
 (function(){
-  var KOLOM_RINGKAS=[["No",null],["NIP","NIP"],["Nama Sesuai KTP","Nama Lengkap (Sesuai KTP)"],["Jabatan","Jabatan"],["Divisi","Divisi"],["Jenis Kelamin","Jenis Kelamin"],["Ukuran Baju","Ukuran Baju"],["Ukuran Celana","Ukuran Celana"],["Ukuran Sepatu","Ukuran Sepatu"],["Status","Status"]];
+  var KOLOM_RINGKAS=[["No",null],["NIP","NIP"],["Nama Sesuai KTP","Nama Lengkap (Sesuai KTP)"],["Jabatan","Jabatan"],["Divisi","Divisi"],["Jenis Kelamin","Jenis Kelamin"],["Jabatan Crew","Jabatan Crew"],["Lokasi Area","Lokasi Area"],["Lokasi Kerja (Lantai)","Lokasi Kerja"],["Status","Status"]];
   var $=function(id){return document.getElementById(id);};
   var esc=function(v){return escapeHtml(v===0?"0":(v||"-"));};
   function nilai(r,k){return k==="Divisi"?(r.Divisi||r._divTerdeteksi||""):r[k];}
@@ -8809,13 +8809,23 @@
 .db-angka b{display:block;font-size:20px}
 .db-angka small{color:var(--muted)}
 </style>
-<datalist id="dlCrew"><option value="Teknisi Senior"><option value="Anggota VIP"><option value="HK Area Umum"><option value="Sopir Eselon"></datalist>
-<datalist id="dlArea"><option value="Gedung Mar'ie Muhammad"><option value="Gedung Cakti"><option value="Gedung Buddhi"><option value="Gedung Bhakti"></datalist>
 <script>
 /* ===== ISIAN TAMBAHAN: Jabatan Crew, Lokasi Area, Lokasi Kerja (lantai) ===== */
 (function(){
   var BARU=["Jabatan Crew","Lokasi Area","Lokasi Kerja"];
-  BARU.forEach(function(k){if(KOLOM_UTAMA.indexOf(k)===-1) KOLOM_UTAMA.push(k);});
+  BARU.forEach(function(k){var i=KOLOM_UTAMA.indexOf(k);if(i>-1) KOLOM_UTAMA.splice(i,1);});
+  KOLOM_UTAMA.splice.apply(KOLOM_UTAMA,[KOLOM_UTAMA.indexOf("Jenis Kelamin")+1,0].concat(BARU));
+  function jadiPilihan(el,grup){
+    var sel=document.createElement("select"),lama=el.value,semua=[];
+    sel.id=el.id; sel.add(new Option("- Pilih -",""));
+    grup.forEach(function(g){
+      var w=sel;
+      if(g[0]){w=document.createElement("optgroup");w.label=g[0];sel.appendChild(w);}
+      g[1].forEach(function(v){w.appendChild(new Option(v,v));semua.push(v);});
+    });
+    if(lama&&semua.indexOf(lama)===-1) sel.add(new Option(lama,lama));
+    sel.value=lama; el.replaceWith(sel);
+  }
   var lama=bukaFormPersonel;
   bukaFormPersonel=function(row){
     lama(row);
@@ -8823,8 +8833,8 @@
     formAktif.fields.forEach(function(f,i){
       var el=document.getElementById("fm_"+i);
       if(!el) return;
-      if(f.k==="Jabatan Crew") el.setAttribute("list","dlCrew");
-      if(f.k==="Lokasi Area"){el.setAttribute("list","dlArea");el.placeholder="Pilih gedung, atau ketik divisi untuk teknisi";}
+      if(f.k==="Jabatan Crew") jadiPilihan(el,[["",["Teknisi Senior","Anggota VIP","HK Area Umum","Sopir Eselon","Lainnya"]]]);
+      if(f.k==="Lokasi Area") jadiPilihan(el,[["Gedung",["Gedung Mar'ie Muhammad","Gedung Cakti","Gedung Buddhi","Gedung Bhakti"]],["Divisi (untuk teknisi)",URUTAN_DIVISI],["",["Lainnya"]]]);
       if(f.k==="Lokasi Kerja"){
         el.inputMode="numeric";el.placeholder="Nomor lantai, angka saja";
         el.oninput=function(){el.value=el.value.replace(/\D/g,"");};
@@ -8840,6 +8850,7 @@
   if(semuaData.length) prosesDataArray(semuaData,"(dari cache)");
 })();
 </script>
+<style>#formIsi select{width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit}</style>
 <style id="cssCantik">
 .db-judul{font-size:16px;margin:6px 0 10px}
 .db-atas{display:grid;grid-template-columns:260px 1fr;gap:12px;margin-bottom:12px}
