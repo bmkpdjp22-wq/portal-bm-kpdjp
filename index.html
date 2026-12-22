@@ -1291,7 +1291,7 @@
             <select id="filterCrew" class="filter-crew" onchange="batasTampil=BATAS_AWAL;tampil()"><option value="">Semua Jabatan Crew</option></select>
             <select id="filterArea" class="filter-crew" onchange="batasTampil=BATAS_AWAL;tampil()"><option value="">Semua Lokasi Area</option></select>
             <select id="filterLantai" class="filter-crew" onchange="batasTampil=BATAS_AWAL;tampil()"><option value="">Semua Lokasi Kerja</option></select>
-            <button class="act primary" id="btnRefresh" onclick="muat(true)">Refresh Data</button>
+            
             <button class="act tema" id="btnTemaPersonel" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
             <button class="act tema" onclick="logoutDashboard()">Keluar</button>
           </div>
@@ -1336,7 +1336,7 @@
             <span class="divisi-count-inline" id="infoDivisiSamping"></span>
           </div>
           <div class="table-actions">
-            <button class="btn-mini utama" onclick="bukaFormPersonel(null)">+ Tambah Personel</button><button class="btn-mini" onclick="unduh('sdm','xlsx')">Download Excel</button><button class="btn-mini" onclick="unduh('sdm','pdf')">Download PDF</button>
+            <button class="btn-mini utama" onclick="bukaFormPersonel(null)">+ Tambah Personel</button><button class="btn-mini" id="btnRefresh" onclick="muat(true)">Refresh Data</button><button class="btn-mini" onclick="unduh('sdm','xlsx')">Download Excel</button><button class="btn-mini" onclick="unduh('sdm','pdf')">Download PDF</button>
           </div>
         </div>
 
@@ -8881,6 +8881,7 @@
 })();
 </script>
 <style>#formIsi select{width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit}</style>
+<style>#filterStatus,.filter-crew{max-width:220px}div:has(> .filter-crew){flex-wrap:wrap}</style>
 <style id="cssCantik">
 .db-judul{font-size:16px;margin:6px 0 10px}
 .db-atas{display:grid;grid-template-columns:260px 1fr;gap:12px;margin-bottom:12px}
