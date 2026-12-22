@@ -8938,5 +8938,37 @@
 #dbLain p{font-size:11px;margin:4px 0}
 @media(max-width:900px){#halamanDashboard .db-atas{grid-template-columns:1fr}#dbIsi .kpi-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
+<style>
+.aksi-atas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-shrink:0;margin:0}
+.aksi-atas .aksi-kanan{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.aksi-atas button,.aksi-atas .jam-pill{height:36px!important;width:auto!important;margin:0!important;padding:0 14px!important;border-radius:9px!important;font:700 12.5px/1 inherit!important;font-family:inherit!important;display:inline-flex;align-items:center;background:var(--card)!important;color:var(--text)!important;border:1px solid var(--border)!important;cursor:pointer}
+.aksi-atas button.aksi-tambah{background:#0b1c3d!important;color:#facc15!important;border-color:#eab308!important}
+.aksi-atas .jam-pill{cursor:default}
+</style>
+<script>
+/* Satu baris tombol yang sama di setiap halaman */
+(function(){
+  document.querySelectorAll('section[id^="halaman"]').forEach(function(hal){
+    var tambah=[],lain=[],kanan=[];
+    hal.querySelectorAll("button").forEach(function(b){
+      if(b.closest("table,form")) return;
+      var t=b.textContent.trim(),o=b.getAttribute("onclick")||"";
+      if(t==="Keluar"||/gantiModeTema/.test(o)) kanan.push(b);
+      else if(/^\+/.test(t)&&!/Baris/.test(t)) tambah.push(b);
+      else if(/^(↻\s*)?Refresh|^Download|^Cetak|^Link \/ QR/.test(t)) lain.push(b);
+    });
+    var jam=hal.querySelector(".jam-pill"); if(jam) kanan.unshift(jam);
+    if(!tambah.length&&!lain.length&&!kanan.length) return;
+    var baris=document.createElement("div"),kn=document.createElement("div");
+    baris.className="aksi-atas"; kn.className="aksi-kanan";
+    tambah.forEach(function(b){b.classList.add("aksi-tambah");baris.appendChild(b);});
+    lain.forEach(function(b){baris.appendChild(b);});
+    kanan.forEach(function(b){kn.appendChild(b);});
+    baris.appendChild(kn);
+    var hero=hal.querySelector(".hero");
+    if(hero) hero.insertAdjacentElement("afterend",baris); else hal.prepend(baris);
+  });
+})();
+</script>
 </body>
 </html>
