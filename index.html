@@ -3922,7 +3922,7 @@
     const URL_PELANGGARAN = "ISI_URL_WEB_APP_GAS_POIN_PELANGGARAN_BARU";
     const SPREADSHEET_PELANGGARAN_ID = "1mp5qFE9qHrdBE10tl26hCFV17M97lDdPyYontYdn9BI";
     const GID_PELANGGARAN = "1713267840";
-    const CACHE_KEY = "cachePersonelKpdjp2026_v13_jabatan_divisi";
+    const CACHE_KEY = "cachePersonelKpdjp2026_v14_crew";
     const CACHE_PELANGGARAN_KEY = "cachePelanggaranKpdjp2026_v10_sheet_baru";
     const DURASI_CACHE_MS = 24 * 60 * 60 * 1000;
 
@@ -8314,7 +8314,7 @@
       payload.token = TOKEN_TULIS;
       var res;
       try {
-        res = await fetch(URL_TULIS, {
+        res = await fetch(payload.action === "personel_simpan" ? URL_DATA : URL_TULIS, {
           method: "POST",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -8835,17 +8835,8 @@
       if(!el) return;
       if(f.k==="Jabatan Crew") jadiPilihan(el,[["",["Teknisi Senior","Anggota VIP","HK Area Umum","Sopir Eselon","Lainnya"]]]);
       if(f.k==="Lokasi Area") jadiPilihan(el,[["Gedung",["Gedung Mar'ie Muhammad","Gedung Cakti","Gedung Buddhi","Gedung Bhakti"]],["Divisi (untuk teknisi)",URUTAN_DIVISI],["",["Lainnya"]]]);
-      if(f.k==="Lokasi Kerja"){
-        el.inputMode="numeric";el.placeholder="Nomor lantai, angka saja";
-        el.oninput=function(){el.value=el.value.replace(/\D/g,"");};
-      }
+      if(f.k==="Lokasi Kerja") el.placeholder="Contoh: 5, Lantai Dasar, Basement";
     });
-    var simpan=formAktif.simpan;
-    formAktif.simpan=async function(nilai){
-      var lt=String(nilai["Lokasi Kerja"]||"").trim();
-      if(lt&&!/^\d+$/.test(lt)) throw new Error("Lokasi Kerja hanya boleh diisi angka lantai.");
-      return simpan(nilai);
-    };
   };
   if(semuaData.length) prosesDataArray(semuaData,"(dari cache)");
 })();
