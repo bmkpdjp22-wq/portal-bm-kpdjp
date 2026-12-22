@@ -8817,14 +8817,23 @@
   KOLOM_UTAMA.splice.apply(KOLOM_UTAMA,[KOLOM_UTAMA.indexOf("Jenis Kelamin")+1,0].concat(BARU));
   function jadiPilihan(el,grup){
     var sel=document.createElement("select"),lama=el.value,semua=[];
-    sel.id=el.id; sel.add(new Option("- Pilih -",""));
+    sel.add(new Option("- Pilih -",""));
     grup.forEach(function(g){
       var w=sel;
       if(g[0]){w=document.createElement("optgroup");w.label=g[0];sel.appendChild(w);}
       g[1].forEach(function(v){w.appendChild(new Option(v,v));semua.push(v);});
     });
-    if(lama&&semua.indexOf(lama)===-1) sel.add(new Option(lama,lama));
-    sel.value=lama; el.replaceWith(sel);
+    var manual=lama!==""&&(lama==="Lainnya"||semua.indexOf(lama)===-1);
+    sel.value=manual?"Lainnya":lama;
+    el.placeholder="Ketik manual di sini";
+    el.hidden=!manual; el.style.marginTop="6px";
+    el.parentNode.insertBefore(sel,el);
+    sel.onchange=function(){
+      var lain=sel.value==="Lainnya";
+      el.hidden=!lain; el.value=lain?"":sel.value;
+      if(lain) el.focus();
+    };
+    el.cekManual=function(){return sel.value==="Lainnya"&&!el.value.trim();};
   }
   var lama=bukaFormPersonel;
   bukaFormPersonel=function(row){
@@ -8837,6 +8846,14 @@
       if(f.k==="Lokasi Area") jadiPilihan(el,[["Gedung",["Gedung Mar'ie Muhammad","Gedung Cakti","Gedung Buddhi","Gedung Bhakti"]],["Divisi (untuk teknisi)",URUTAN_DIVISI],["",["Lainnya"]]]);
       if(f.k==="Lokasi Kerja") el.placeholder="Contoh: 5, Lantai Dasar, Basement";
     });
+    var simpan=formAktif.simpan;
+    formAktif.simpan=async function(nilai){
+      formAktif.fields.forEach(function(f,i){
+        var el=document.getElementById("fm_"+i);
+        if(el&&el.cekManual&&el.cekManual()) throw new Error(f.label+": ketik isian manualnya.");
+      });
+      return simpan(nilai);
+    };
   };
   if(semuaData.length) prosesDataArray(semuaData,"(dari cache)");
 })();
