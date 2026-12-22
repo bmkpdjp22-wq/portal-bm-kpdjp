@@ -8604,7 +8604,11 @@
   var tampilLama=tampil;
   tampil=function(label){
     tampilLama(label);
-    $("kepalaTabel").innerHTML=KOLOM_RINGKAS.map(function(c){return "<th>"+c[0]+"</th>";}).join("");
+    var KET={"Jabatan Crew":["Jabatan Crew","(pilih sesuai posisi)"],"Lokasi Area":["Lokasi Area","[gedung tempat kerja, teknisi bisa divisi]"],"Lokasi Kerja":["Lokasi Kerja","[lantai berupa angka saja]"]};
+    $("kepalaTabel").innerHTML=KOLOM_RINGKAS.map(function(c){
+      var k=KET[c[1]];
+      return k?'<th style="text-align:center;vertical-align:middle;white-space:normal;min-width:120px">'+k[0]+'<div style="font-size:10px;font-style:italic;font-weight:600;text-transform:none;letter-spacing:0">'+k[1]+'</div></th>':"<th>"+c[0]+"</th>";
+    }).join("");
     $("isiTabel").innerHTML=barisDitampilkan.map(function(r,i){
       return '<tr class="data-row" data-idx="'+i+'" tabindex="0" title="Klik untuk data lengkap">'+KOLOM_RINGKAS.map(function(c){
         return "<td>"+(c[1]?formatSel(c[1],nilai(r,c[1]),i+1):i+1)+"</td>";}).join("")+"</tr>";
