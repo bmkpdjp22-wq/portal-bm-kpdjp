@@ -1288,6 +1288,9 @@
               <option value="perempuan">Perempuan</option>
             </select>
             <select id="filterStatus" onchange="batasTampil=BATAS_AWAL;tampil()"><option value="">Semua Status</option></select>
+            <select id="filterCrew" class="filter-crew" onchange="batasTampil=BATAS_AWAL;tampil()"><option value="">Semua Jabatan Crew</option></select>
+            <select id="filterArea" class="filter-crew" onchange="batasTampil=BATAS_AWAL;tampil()"><option value="">Semua Lokasi Area</option></select>
+            <select id="filterLantai" class="filter-crew" onchange="batasTampil=BATAS_AWAL;tampil()"><option value="">Semua Lokasi Kerja</option></select>
             <button class="act primary" id="btnRefresh" onclick="muat(true)">Refresh Data</button>
             <button class="act tema" id="btnTemaPersonel" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
             <button class="act tema" onclick="logoutDashboard()">Keluar</button>
@@ -4845,7 +4848,7 @@
         var item = dataIndeks[i];
         var okK = !kata || item.teksCari.indexOf(kata) !== -1;
         var stItem = String((item.raw && item.raw["Status"]) || "").trim() || "__kosong__";
-        var okS = !stVal || stItem === stVal;
+        var okS = (!stVal || stItem === stVal) && (typeof lolosCrew !== "function" || lolosCrew(item.raw));
         var okG = !filterGenderAktif ||
           (filterGenderAktif === "laki" && item.isLaki) ||
           (filterGenderAktif === "perempuan" && item.isPerempuan);
@@ -8587,6 +8590,13 @@
   if(KOLOM_UTAMA.indexOf("Status")===-1) KOLOM_UTAMA.push("Status");
   HALAMAN_AKSES_DIVISI.push("dashboard");
 
+  var FILTER_CREW=[["filterCrew","Jabatan Crew"],["filterArea","Lokasi Area"],["filterLantai","Lokasi Kerja"]];
+  window.lolosCrew=function(r){
+    return FILTER_CREW.every(function(f){
+      var mau=$(f[0])?$(f[0]).value:"";
+      return !mau||(String((r&&r[f[1]])||"").trim().toUpperCase()||"__kosong__")===mau;
+    });
+  };
   var prosesLama=prosesDataArray;
   prosesDataArray=function(raw,label){
     (raw||[]).forEach(function(r){
@@ -8598,6 +8608,14 @@
     (raw||[]).forEach(function(r){var v=String(r.Status||"").trim();if(v)unik[v]=1;});
     sel.innerHTML='<option value="">Semua Status</option>'+Object.keys(unik).sort().map(function(v){return '<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>';}).join("");
     sel.value=unik[lama]?lama:"";
+    FILTER_CREW.forEach(function(f){
+      var el=$(f[0]),pakai=el.value,ada={};
+      (raw||[]).forEach(function(r){var v=String(r[f[1]]||"").trim();if(v)ada[v.toUpperCase()]=v;});
+      el.length=1;
+      Object.keys(ada).sort(function(a,b){return a.localeCompare(b,"id",{numeric:true});}).forEach(function(k){el.add(new Option(ada[k],k));});
+      el.add(new Option("Belum diisi","__kosong__"));
+      el.value=pakai; if(el.selectedIndex<0) el.value="";
+    });
     prosesLama(raw,label); dashboard();
   };
 
