@@ -8780,6 +8780,50 @@
   var masukLama=bukaDashboardSesudahLogin;
   bukaDashboardSesudahLogin=function(){masukLama();if(divisiRoleAktif()!=="Driver")pindahHalaman("dashboard");};
 
+  /* PDF Poin Pelanggaran: dikelompokkan per orang, SEMUA pelanggarannya ditampilkan beserta berapa kali */
+  function pdfPelanggaran(cocok,nama){
+    var pilih={},peta={},daftar=[];
+    cocok.forEach(function(r){pilih[kunciIdentitasOrang(r)||("row_"+r._rowOrder)]=1;});
+    pelanggaranIndeks.forEach(function(it){
+      var k=kunciIdentitasOrang(it.raw)||("row_"+it.raw._rowOrder);
+      if(!pilih[k]) return;
+      if(!peta[k]){peta[k]=[];daftar.push(peta[k]);}
+      peta[k].push(it);
+    });
+    daftar.forEach(function(g){g.sort(function(a,b){return (a.timestamp-b.timestamp)||(a.rowOrder-b.rowOrder);});});
+    daftar.sort(function(a,b){return (b.length-a.length)||String(a[0].raw.Nama).localeCompare(String(b[0].raw.Nama),"id");});
+    var total=daftar.reduce(function(n,g){return n+g.length;},0);
+    var doc=new window.jspdf.jsPDF({orientation:"landscape",format:"a4"});
+    doc.setFontSize(13);doc.text("Poin Pelanggaran BM KPDJP",10,12);
+    doc.setFontSize(8);doc.text("Dicetak "+new Date().toLocaleString("id-ID")+" | "+daftar.length+" personel | "+total+" kali pelanggaran",10,17);
+    var y=21;
+    daftar.forEach(function(g,n){
+      var r=g[0].raw,jumlah=0,totalSheet=0,jenis={},urut=[];
+      var baris=g.map(function(it,i){
+        var x=it.raw,j=String(x["Jenis Pelanggaran"]||"-").trim(),k=j.toLowerCase();
+        jumlah+=it.poin||0; totalSheet=Math.max(totalSheet,it.totalPoin||0);
+        if(!jenis[k]){jenis[k]={nama:j,n:0};urut.push(jenis[k]);}
+        jenis[k].n++;
+        return ["Ke-"+(i+1),x["Tanggal Pelanggaran"]||"-",x["Kode Pelanggaran"]||"-",j,x["Poin Pelanggaran"]||"0",x["Keterangan"]||"-",x["Status"]||"-"];
+      });
+      var judul=(n+1)+". "+r.Nama+"  |  NIP: "+(r.NIP||"-")+"  |  "+(r.Jabatan||"-")+"  |  "+(r.Divisi||"-")+"\nJumlah pelanggaran: "+g.length+" kali  |  Total poin: "+Math.max(totalSheet,jumlah);
+      var rekap="Rekap per jenis:  "+urut.map(function(u){return u.nama+" = "+u.n+" kali";}).join(";  ");
+      doc.autoTable({
+        head:[[{content:judul,colSpan:7,styles:{fillColor:[11,28,61],textColor:[250,204,21],halign:"left"}}],["Pelanggaran","Tanggal","Kode","Jenis Pelanggaran","Poin","Keterangan","Status"]],
+        body:baris,
+        foot:[[{content:rekap,colSpan:7}]],
+        startY:y,margin:{left:10,right:10,top:10,bottom:10},
+        theme:"grid",pageBreak:"avoid",rowPageBreak:"avoid",showFoot:"lastPage",
+        styles:{fontSize:7.5,cellPadding:1.5,overflow:"linebreak",valign:"top"},
+        headStyles:{fillColor:[226,232,240],textColor:[11,28,61],fontStyle:"bold"},
+        footStyles:{fillColor:[254,243,199],textColor:[11,28,61],fontStyle:"bold"},
+        columnStyles:{0:{cellWidth:20},1:{cellWidth:24},2:{cellWidth:16},3:{cellWidth:110},4:{cellWidth:13,halign:"center"},5:{cellWidth:70},6:{cellWidth:24}}
+      });
+      y=doc.lastAutoTable.finalY+5;
+    });
+    doc.save(nama+".pdf");
+  }
+
   window.unduh=function(jenis,format){
     var judul,head,body,lengkap=null;
     if(jenis==="sdm"){
@@ -8799,6 +8843,7 @@
     if(!body.length){alert("Tidak ada data untuk diunduh pada filter ini.");return;}
     var nama=judul.replace(/ /g,"_")+"_"+new Date().toLocaleDateString("sv-SE");
     if((format==="xlsx"&&!window.XLSX)||(format==="pdf"&&!(window.jspdf&&window.jspdf.jsPDF))){alert("Pustaka download belum termuat. Periksa internet lalu muat ulang halaman.");return;}
+    if(jenis==="pel"&&format==="pdf"){pdfPelanggaran(data,nama);return;}
     if(format==="xlsx"){
       var wb=XLSX.utils.book_new();
       function lembar(aoa,n){var ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=aoa[0].map(function(h){return {wch:/nama|alamat|jenis pel/i.test(h)?32:16};});XLSX.utils.book_append_sheet(wb,ws,n);}
