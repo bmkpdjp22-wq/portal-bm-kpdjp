@@ -8807,14 +8807,16 @@
       var rincian=urut.map(function(u,i){
         return (i+1)+". "+(u.kode&&u.kode!=="-"?u.kode+" - ":"")+u.nama+" = "+u.tgl.length+" kali ("+u.tgl.join(", ")+")";
       }).join("\n");
-      return [n+1,r.NIP||"-",r.Nama,r.Jabatan||"-",r.Divisi||"-",rincian,g.length+" kali",Math.max(totalSheet,jumlah)];
+      /* Keterangan (mis. SP2) diambil dari catatan terakhir yang terisi; g sudah urut lama ke baru */
+      var ket=g.map(function(it){return String(it.raw.Keterangan||"").trim();}).filter(function(v){return v&&v!=="-";}).pop()||"-";
+      return [n+1,r.NIP||"-",r.Nama,r.Jabatan||"-",r.Divisi||"-",rincian,g.length+" kali",Math.max(totalSheet,jumlah),ket];
     });
     doc.autoTable({
-      head:[["No","NIP","Nama","Jabatan","Divisi","Jenis Pelanggaran (berapa kali dan tanggalnya)","Jumlah","Total Poin"]],
+      head:[["No","NIP","Nama","Jabatan","Divisi","Jenis Pelanggaran (berapa kali dan tanggalnya)","Jumlah","Total Poin","Keterangan"]],
       body:isi,startY:21,margin:{left:10,right:10,top:10,bottom:10},theme:"grid",rowPageBreak:"avoid",
       styles:{fontSize:8,cellPadding:1.8,overflow:"linebreak",valign:"top"},
       headStyles:{fillColor:[11,28,61],textColor:[250,204,21]},
-      columnStyles:{0:{cellWidth:9,halign:"center"},1:{cellWidth:30},2:{cellWidth:42,fontStyle:"bold"},3:{cellWidth:30},4:{cellWidth:28},5:{cellWidth:106},6:{cellWidth:18,halign:"center",fontStyle:"bold"},7:{cellWidth:14,halign:"center"}}
+      columnStyles:{0:{cellWidth:9,halign:"center"},1:{cellWidth:28},2:{cellWidth:36,fontStyle:"bold"},3:{cellWidth:26},4:{cellWidth:24},5:{cellWidth:96},6:{cellWidth:18,halign:"center",fontStyle:"bold"},7:{cellWidth:14,halign:"center"},8:{cellWidth:26,halign:"center",fontStyle:"bold"}}
     });
     doc.save(nama+".pdf");
   }
