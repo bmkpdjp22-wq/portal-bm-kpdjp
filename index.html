@@ -1573,6 +1573,8 @@
             <button class="btn-mini" id="hdTab_pm" onclick="hdPilihTab('pm')">Non-Keluhan (PM)</button>
             <button class="btn-mini" id="btnRefreshHelpdesk" onclick="hdMuat(false)">Refresh</button>
             <button class="btn-mini utama" id="hdBtnTambah" style="display:none;" onclick="hdFormKeluhan(null)">+ Keluhan Baru</button>
+            <button class="btn-mini" onclick="hdUnduh('xlsx')">Download Excel</button>
+            <button class="btn-mini" onclick="hdUnduh('pdf')">Download PDF</button>
           </div>
           <span class="divisi-count-inline" id="infoHelpdesk"></span>
         </div>
@@ -6848,6 +6850,88 @@
         if (jn && r.jenisKerja !== jn) return false;
         return cocok(r, ["noWo", "pelapor", "ext", "bagian", "keluhan", "tindakLanjut", "jenisKerja", "lokasiGabung", "pekerja", "keterangan"]);
       });
+    }
+
+    /* ----- Download Excel / PDF: semua baris sesuai tab, rentang tanggal, dan filter ----- */
+    function hdUnduh(format) {
+      var t = hdTab, d = hdData[t];
+      if (hdGalat || !d.ok || d.key !== hdKunciRentang()) { alert("Data belum siap. Tunggu selesai dimuat atau tekan Refresh."); return; }
+      var list = hdSaring();
+      if (!list.length) { alert("Tidak ada data untuk diunduh pada filter ini."); return; }
+      if ((format === "xlsx" && !window.XLSX) || (format === "pdf" && !(window.jspdf && window.jspdf.jsPDF))) {
+        alert("Pustaka download belum termuat. Periksa internet lalu muat ulang halaman."); return;
+      }
+      function nama(v) { return hdNama(v).join(", "); }
+      var judul, head, baris;
+      if (t === "keluhan") {
+        judul = "Daftar Keluhan";
+        head = ["No", "No WO", "Waktu", "Pelapor", "Bagian", "Ext", "Uraian", "Jenis Pekerjaan", "Gedung", "Detail Lokasi", "Sumber", "Penanggung Jawab", "Keterangan", "Kepentingan"];
+        baris = function (r) { return [r.no, r.noWo, r.waktu, r.pelapor, r.bagian, r.ext, r.uraian, r.jenisKerja, r.gedung, r.lokasi, r.sumber, hdDash(r.penanggungJawab), r.keterangan, r.kepentingan]; };
+      } else if (t === "laporan") {
+        judul = "Laporan Pekerjaan";
+        head = ["Time Stamp", "Nomor WO", "Pelapor (Ext)", "Bagian", "Keluhan", "Tindak Lanjut", "Jenis Pekerjaan", "Lokasi", "Nama Pekerja", "Keterangan"];
+        baris = function (r) {
+          var p = hdDash(r.pelapor), e = hdDash(r.ext);
+          return [r.timestamp, r.noWo, (p || "-") + (e ? " (Ext " + e + ")" : ""), hdDash(r.bagian), r.keluhan, r.tindakLanjut, r.jenisKerja, r.lokasiGabung, nama(r.pekerja), r.keterangan];
+        };
+      } else {
+        judul = "Non-Keluhan (PM)";
+        head = ["Time Stamp", "Nomor", "Uraian Pekerjaan", "Jenis Pekerjaan", "Lokasi/Lantai Gedung", "Lokasi", "Petugas", "Tindak Lanjut", "Keterangan"];
+        baris = function (r) { var lk = hdLok(r); return [r.timestamp, r.noWo, r.keluhan, r.jenisKerja, lk[0], lk[1], nama(r.pekerja), r.tindakLanjut, r.keterangan]; };
+      }
+      var body = list.map(function (r) {
+        return baris(r).map(function (v) { return v == null || v === "" ? "-" : String(v); });
+      });
+      var bagian = d.key.split("|"), periode = "Periode " + hdTgl(bagian[0]) + " s/d " + hdTgl(bagian[1]);
+      var berkas = judul.replace(/[^A-Za-z0-9]+/g, "_").replace(/_+$/, "") + "_" + bagian[0] + "_sd_" + bagian[1];
+      if (format === "xlsx") {
+        var ws = XLSX.utils.aoa_to_sheet([head].concat(body));
+        ws["!cols"] = head.map(function (h) { return { wch: /uraian|keluhan$|tindak/i.test(h) ? 28 : (h === "No" || h === "Ext" ? 6 : (/time|waktu|nomor|no wo/i.test(h) ? 12 : 13)) }; });
+        ws["!autofilter"] = { ref: ws["!ref"] };
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, judul);
+        ws["!margins"] = { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 };
+        /* Baris judul kolom diulang di tiap halaman cetak */
+        wb.Workbook = { Names: [{ Name: "_xlnm.Print_Titles", Sheet: 0, Ref: "'" + judul + "'!$1:$1" }] };
+        hdSimpanXlsxA4(wb, berkas + ".xlsx");
+      } else {
+        var doc = new window.jspdf.jsPDF({ orientation: "landscape", format: "a4" });
+        doc.setFontSize(12); doc.text(judul + " - Helpdesk BM KPDJP", 7, 10);
+        doc.setFontSize(8); doc.text(periode + " | Dicetak " + new Date().toLocaleString("id-ID") + " | " + body.length + " baris sesuai filter", 7, 15);
+        doc.autoTable({ head: [head], body: body, startY: 18, margin: { left: 7, right: 7, top: 8, bottom: 12 },
+          theme: "grid", rowPageBreak: "avoid",
+          styles: { fontSize: head.length >= 14 ? 6.5 : 7.5, cellPadding: 1.2, overflow: "linebreak", valign: "top" },
+          headStyles: { fillColor: [11, 28, 61], textColor: [250, 204, 21] } });
+        var total = doc.getNumberOfPages();
+        for (var i = 1; i <= total; i++) { doc.setPage(i); doc.setFontSize(7); doc.text("Halaman " + i + " dari " + total, 290, 204, { align: "right" }); }
+        doc.save(berkas + ".pdf");
+      }
+    }
+
+    /* Sisipkan pengaturan cetak (A4 landscape, lebar pas 1 halaman) ke file Excel */
+    function hdSimpanXlsxA4(wb, namaBerkas) {
+      var zip = XLSX.CFB.read(new Uint8Array(XLSX.write(wb, { type: "array", bookType: "xlsx" })), { type: "array" });
+      var f = XLSX.CFB.find(zip, "/xl/worksheets/sheet1.xml");
+      var xml = new TextDecoder().decode(new Uint8Array(f.content));
+      xml = xml.replace(/<sheetPr\s*\/>|<sheetPr>[\s\S]*?<\/sheetPr>/, "")
+        .replace(/(<worksheet[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>')
+        .replace(/<pageMargins[^>]*\/>/, '$&<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>');
+      /* Semua sel: teks turun baris, rata atas, bergaris (gaya ke-2) */
+      xml = xml.replace(/<c r="([A-Z]+\d+)"/g, '<c r="$1" s="1"');
+      var g = XLSX.CFB.find(zip, "/xl/styles.xml");
+      var gaya = new TextDecoder().decode(new Uint8Array(g.content))
+        .replace(/<borders[\s\S]*?<\/borders>/, '<borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders>')
+        .replace(/<cellXfs[\s\S]*?<\/cellXfs>/, '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs>');
+      g.content = new TextEncoder().encode(gaya);
+      g.size = g.content.length;
+      f.content = new TextEncoder().encode(xml);
+      f.size = f.content.length;
+      var url = URL.createObjectURL(new Blob([new Uint8Array(XLSX.CFB.write(zip, { fileType: "zip", type: "array" }))],
+        { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      var a = document.createElement("a");
+      a.href = url; a.download = namaBerkas;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
     }
 
     function hdBarisKosong(kolom, teks, galat) {
