@@ -4979,7 +4979,9 @@
         januari: 0, jan: 0, februari: 1, feb: 1, maret: 2, mar: 2,
         april: 3, apr: 3, mei: 4, juni: 5, jun: 5, juli: 6, jul: 6,
         agustus: 7, agu: 7, agt: 7, september: 8, sep: 8, okt: 9, oktober: 9,
-        november: 10, nov: 10, desember: 11, des: 11
+        november: 10, nov: 10, desember: 11, des: 11,
+        january: 0, february: 1, march: 2, may: 4, june: 5, july: 6, august: 7, aug: 7,
+        october: 9, oct: 9, december: 11, dec: 11
       };
       var mIndo = s.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})/);
       if (mIndo && bulanMap[mIndo[2].toLowerCase()] !== undefined) {
@@ -8781,7 +8783,7 @@
   bukaDashboardSesudahLogin=function(){masukLama();if(divisiRoleAktif()!=="Driver")pindahHalaman("dashboard");};
 
   /* PDF Poin Pelanggaran: dikelompokkan per orang, SEMUA pelanggarannya ditampilkan beserta berapa kali */
-  function pdfPelanggaran(cocok,nama){
+  function pdfPelanggaran(cocok,nama,cari,dv){
     var pilih={},peta={},daftar=[];
     cocok.forEach(function(r){pilih[kunciIdentitasOrang(r)||("row_"+r._rowOrder)]=1;});
     pelanggaranIndeks.forEach(function(it){
@@ -8792,9 +8794,21 @@
     });
     daftar.forEach(function(g){g.sort(function(a,b){return (a.timestamp-b.timestamp)||(a.rowOrder-b.rowOrder);});});
     daftar.sort(function(a,b){return (b.length-a.length)||String(a[0].raw.Nama).localeCompare(String(b[0].raw.Nama),"id");});
+    function ketAkhir(g){return g.map(function(it){return String(it.raw.Keterangan||"").trim();}).filter(function(v){return v&&v!=="-";}).pop()||"-";}
+    function noSp(t){var m=String(t).match(/SP\s*([123])/i);return m?m[1]:"";}
+    var mauSp=/^sp ?[123]$/.test(cari)?cari.slice(-1):"";
+    if(mauSp) daftar=daftar.filter(function(g){return noSp(ketAkhir(g))===mauSp;});
+    if(!daftar.length){alert("Tidak ada personel dengan SP "+mauSp+" pada filter ini.");return;}
+    /* Judul dan nama file, mis. "Data Poin Pelanggaran Security SP 2" */
+    var divisi={},sp={};
+    daftar.forEach(function(g){divisi[g[0].raw.Divisi||"-"]=1;var n=noSp(ketAkhir(g));if(n)sp[n]=1;});
+    var namaDiv=dv||(Object.keys(divisi).length===1?Object.keys(divisi)[0]:"Semua Divisi");
+    var teksSp=Object.keys(sp).sort().map(function(n){return "SP "+n;}).join(", ");
+    var judulPdf=("Data Poin Pelanggaran "+namaDiv+" "+teksSp).trim();
     var total=daftar.reduce(function(n,g){return n+g.length;},0);
     var doc=new window.jspdf.jsPDF({orientation:"landscape",format:"a4"});
-    doc.setFontSize(13);doc.text("Poin Pelanggaran BM KPDJP",10,12);
+    doc.setProperties({title:judulPdf});
+    doc.setFontSize(13);doc.text(judulPdf,10,12);
     doc.setFontSize(8);doc.text("Dicetak "+new Date().toLocaleString("id-ID")+" | "+daftar.length+" personel | "+total+" kali pelanggaran",10,17);
     var isi=daftar.map(function(g,n){
       var r=g[0].raw,jumlah=0,totalSheet=0,jenis={},urut=[];
@@ -8807,8 +8821,7 @@
       var rincian=urut.map(function(u,i){
         return (i+1)+". "+(u.kode&&u.kode!=="-"?u.kode+" - ":"")+u.nama+" = "+u.tgl.length+" kali ("+u.tgl.join(", ")+")";
       }).join("\n");
-      /* Keterangan (mis. SP2) diambil dari catatan terakhir yang terisi; g sudah urut lama ke baru */
-      var ket=g.map(function(it){return String(it.raw.Keterangan||"").trim();}).filter(function(v){return v&&v!=="-";}).pop()||"-";
+      var ket=ketAkhir(g); /* keterangan terakhir yang terisi */
       return [n+1,r.NIP||"-",r.Nama,r.Jabatan||"-",r.Divisi||"-",rincian,g.length+" kali",Math.max(totalSheet,jumlah),ket];
     });
     doc.autoTable({
@@ -8818,7 +8831,7 @@
       headStyles:{fillColor:[11,28,61],textColor:[250,204,21]},
       columnStyles:{0:{cellWidth:9,halign:"center"},1:{cellWidth:28},2:{cellWidth:36,fontStyle:"bold"},3:{cellWidth:26},4:{cellWidth:24},5:{cellWidth:96},6:{cellWidth:18,halign:"center",fontStyle:"bold"},7:{cellWidth:14,halign:"center"},8:{cellWidth:26,halign:"center",fontStyle:"bold"}}
     });
-    doc.save(nama+".pdf");
+    doc.save(judulPdf.replace(/[\\/:*?"<>|]+/g,"-")+".pdf");
   }
 
   window.unduh=function(jenis,format){
@@ -8832,7 +8845,7 @@
       if(jenis==="rekap"){tampilRekap();data=hasilRekapTerakhir;kol=kolomRekap;judul="Rekap Absensi";}
       else{renderTabelPelanggaran();judul="Poin Pelanggaran";kol=KOLOM_PELANGGARAN;
         var q=$("cariPelanggaran").value.toLowerCase().trim(),dv=$("filterDivisiPelanggaran").value;
-        data=pelanggaranIndeks.filter(function(it){return (!q||it.teksCari.indexOf(q)>-1)&&(!dv||it.div===dv);}).map(function(it){return it.raw;});}
+        data=pelanggaranIndeks.filter(function(it){return (!q||(format==="pdf"&&/^sp ?[123]$/.test(q))||it.teksCari.indexOf(q)>-1)&&(!dv||it.div===dv);}).map(function(it){return it.raw;});}
       kol=kol.filter(function(k){return !/^(no|no\.)$/i.test(String(k).trim());});
       head=["No"].concat(kol);
       body=data.map(function(r,i){return [i+1].concat(kol.map(function(k){return String(r[k]===0?"0":(r[k]||"-"));}));});
@@ -8840,7 +8853,7 @@
     if(!body.length){alert("Tidak ada data untuk diunduh pada filter ini.");return;}
     var nama=judul.replace(/ /g,"_")+"_"+new Date().toLocaleDateString("sv-SE");
     if((format==="xlsx"&&!window.XLSX)||(format==="pdf"&&!(window.jspdf&&window.jspdf.jsPDF))){alert("Pustaka download belum termuat. Periksa internet lalu muat ulang halaman.");return;}
-    if(jenis==="pel"&&format==="pdf"){pdfPelanggaran(data,nama);return;}
+    if(jenis==="pel"&&format==="pdf"){pdfPelanggaran(data,nama,q,dv);return;}
     if(format==="xlsx"){
       var wb=XLSX.utils.book_new();
       function lembar(aoa,n){var ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=aoa[0].map(function(h){return {wch:/nama|alamat|jenis pel/i.test(h)?32:16};});XLSX.utils.book_append_sheet(wb,ws,n);}
