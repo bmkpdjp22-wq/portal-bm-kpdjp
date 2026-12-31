@@ -4092,6 +4092,39 @@
       renderTabelPelanggaran(labelTambahan);
     }
 
+    function peringkatJabatan(j) {
+      var t = String(j || "").toLowerCase();
+      if (/(wakil|asisten|assist?ant|ass?t\.?)\s*(building\s*)?manag/.test(t)) return 2;
+      if (/manager|manajer|kepala gedung/.test(t)) return 1;
+      if (/(wakil|asisten|assist?ant|ass?t\.?)\s*chief/.test(t)) return 4;
+      if (/chief|\bcso\b/.test(t)) return 3;
+      if (/supervisor|\bspv\b|pengawas/.test(t)) return 5;
+      if (/leader|danru|komandan|koordinator|coordinator|kepala regu/.test(t)) return 6;
+      if (/admin/.test(t)) return 7;
+      return 8; /* crew / staf */
+    }
+
+    /* Urutan bersama Poin Pelanggaran & Rekap Absensi: divisi, jabatan, lalu urutan Data Personel */
+    function buatKunciUrut() {
+      var byNip = {}, byNama = {};
+      (semuaData || []).forEach(function(p, i) {
+        var o = { p: p, i: i };
+        var nip = String(getNip(p) || "").trim().toLowerCase();
+        if (nip && nip !== "-" && nip !== "0") byNip[nip] = o;
+        byNama[normalisasiNamaOrang(p["Nama Lengkap (Sesuai KTP)"] || p.Nama || "")] = o;
+      });
+      return function(div, nip, nama, jabatan) {
+        var o = byNip[String(nip || "").trim().toLowerCase()] || byNama[normalisasiNamaOrang(nama)];
+        var jab = o ? [o.p["Jabatan"], o.p["Jabatan Crew"]].join(" ").trim() : "";
+        var d = URUTAN_DIVISI.indexOf(div);
+        return [d < 0 ? 99 : d, peringkatJabatan(jab || jabatan), o ? o.i : 1e9, String(nama || "")];
+      };
+    }
+
+    function bandingkanKunci(a, b) {
+      return (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]) || a[3].localeCompare(b[3], "id");
+    }
+
     function renderTabelPelanggaran(labelTambahan) {
       var kata = (document.getElementById("cariPelanggaran").value || "").toLowerCase().trim();
       var div = document.getElementById("filterDivisiPelanggaran").value;
@@ -4149,10 +4182,12 @@
         grpSort.latestOrder = grpSort.entries[0].rowOrder;
       }
 
-      grupList.sort(function(a, b) {
-        if (b.latestTs !== a.latestTs) return b.latestTs - a.latestTs;
-        return b.latestOrder - a.latestOrder;
+      var kunciUrut = buatKunciUrut();
+      grupList.forEach(function(g) {
+        var r = g.items[0];
+        g.urut = kunciUrut(g.entries[0].div, r["NIP"], r["Nama"], r["Jabatan"]);
       });
+      grupList.sort(function(a, b) { return bandingkanKunci(a.urut, b.urut); });
 
       hasilPelanggaranTerakhir = tersaring;
 
@@ -8845,7 +8880,9 @@
       if(jenis==="rekap"){tampilRekap();data=hasilRekapTerakhir;kol=kolomRekap;judul="Rekap Absensi";}
       else{renderTabelPelanggaran();judul="Poin Pelanggaran";kol=KOLOM_PELANGGARAN;
         var q=$("cariPelanggaran").value.toLowerCase().trim(),dv=$("filterDivisiPelanggaran").value;
-        data=pelanggaranIndeks.filter(function(it){return (!q||(format==="pdf"&&/^sp ?[123]$/.test(q))||it.teksCari.indexOf(q)>-1)&&(!dv||it.div===dv);}).map(function(it){return it.raw;});}
+        data=pelanggaranIndeks.filter(function(it){return (!q||(format==="pdf"&&/^sp ?[123]$/.test(q))||it.teksCari.indexOf(q)>-1)&&(!dv||it.div===dv);}).map(function(it){return it.raw;});
+        var ku=buatKunciUrut(),kr=function(r){return ku(normalisasiNamaDivisi(r["Divisi"],r["Jabatan"]),r["NIP"],r["Nama"],r["Jabatan"]);};
+        data.sort(function(a,b){return bandingkanKunci(kr(a),kr(b));});}
       kol=kol.filter(function(k){return !/^(no|no\.)$/i.test(String(k).trim());});
       head=["No"].concat(kol);
       body=data.map(function(r,i){return [i+1].concat(kol.map(function(k){return String(r[k]===0?"0":(r[k]||"-"));}));});
@@ -9160,6 +9197,12 @@
     kolomRekap.forEach(function(k,i){if(pos<0&&polaStatus.test(k))pos=i;});
     kolomRekap=kolomRekap.filter(function(k){return !polaStatus.test(k);});
     kolomRekap.splice(pos<0?kolomRekap.length:pos,0,"Status");
+    var kunciUrut=buatKunciUrut();
+    rekapIndeks.forEach(function(it){
+      var r=it.raw;
+      it.urut=kunciUrut(it.div,rekapNilai(r,["nip"]),rekapNilai(r,["nama","nama pegawai","nama lengkap (sesuai ktp)","nama lengkap"]),rekapNilai(r,["jabatan"]));
+    });
+    rekapIndeks.sort(function(a,b){return bandingkanKunci(a.urut,b.urut);});
     bangunStatusRekap();
   };
 
