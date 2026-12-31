@@ -4126,6 +4126,14 @@
       return (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]) || a[3].localeCompare(b[3], "id");
     }
 
+    /* Merah = masih berlaku, hijau = netral, kuning = tanggal tidak terbaca */
+    function badgeBerakhir(teks) {
+      var t = String(teks || "-");
+      var warna = t.indexOf("(Netral)") !== -1 ? "background:#dcfce7;color:#15803d;"
+        : (/\d{4}/.test(t) ? "background:#fee2e2;color:#b91c1c;" : "background:#fef3c7;color:#b45309;");
+      return '<span class="badge-gender" style="white-space:nowrap;' + warna + '">' + escapeHtml(t) + "</span>";
+    }
+
     function renderTabelPelanggaran(labelTambahan) {
       var kata = (document.getElementById("cariPelanggaran").value || "").toLowerCase().trim();
       var div = document.getElementById("filterDivisiPelanggaran").value;
@@ -4289,6 +4297,8 @@
               ? escapeHtml(val) + ' <span style="color:var(--muted); font-size:11px;">(+' + (jumlahCatatan - 1) + ' lainnya)</span>'
               : aman;
             cells += "<td><div class='cell-jenis-pel' title='" + aman + "'>" + teksJenis + "</div></td>";
+          } else if (col === "Berakhir") {
+            cells += "<td>" + badgeBerakhir(val) + "</td>";
           } else if (col === "Jabatan") {
             cells += "<td><div class='cell-pendek' title='" + aman + "'>" + aman + "</div></td>";
           } else {
@@ -4322,6 +4332,8 @@
                 subCells += "<td style='width:56px;max-width:68px;padding-left:2px;padding-right:2px;text-align:center;'><div class='cell-status-sempit'>" + formatSel("Status", sVal, s + 1) + "</div></td>";
               } else if (sCol === "Jenis Pelanggaran") {
                 subCells += "<td><div class='cell-jenis-pel' title='" + sAman + "'>" + sAman + "</div></td>";
+              } else if (sCol === "Berakhir") {
+                subCells += "<td>" + badgeBerakhir(sVal) + "</td>";
               } else if (sCol === "Jabatan") {
                 subCells += "<td><div class='cell-pendek' title='" + sAman + "'>" + sAman + "</div></td>";
               } else {
@@ -5070,19 +5082,57 @@
 
     /* Pelanggaran berlaku 6 bulan sejak tanggal kejadian, setelah itu Netral (poin tidak dihitung) */
     var MASA_BERLAKU_BULAN = 6;
+    /* Format angka di sheet bisa tgl/bln atau bln/tgl: tentukan dari seluruh isi kolom */
+    function deteksiUrutanTanggal(rows) {
+      var dm = 0, md = 0;
+      rows.forEach(function(r) {
+        var m = String(r["Tanggal Pelanggaran"] || "").trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})\b/);
+        if (!m) return;
+        if (+m[1] > 12) dm++;
+        if (+m[2] > 12) md++;
+      });
+      return dm && !md ? "dm" : (md && !dm ? "md" : "");
+    }
+
+    /* Hasil: daftar kemungkinan tanggal (ms). Lebih dari satu berarti meragukan */
+    function kemungkinanTanggal(teks, urutan, hariIni) {
+      var s = String(teks || "").trim().replace(/^[a-z']+,\s*/i, "");
+      var m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})\b/);
+      if (!m) {
+        var n = s.match(/^(\d{1,2})[\s\-\/]+([a-z]+)[\s\-\/]+(\d{2}|\d{4})\b/i);
+        if (n) s = n[1] + " " + n[2] + " " + (n[3].length === 2 ? "20" + n[3] : n[3]);
+        var ms = parseTanggalPelanggaranMs(s);
+        return ms ? [ms] : [];
+      }
+      var a = +m[1], b = +m[2], y = +m[3] + (m[3].length === 2 ? 2000 : 0);
+      function buat(d, bl) {
+        var t = new Date(y, bl - 1, d);
+        return bl >= 1 && bl <= 12 && t.getDate() === d ? t.getTime() : 0;
+      }
+      var dm = buat(a, b), md = buat(b, a);
+      if (!dm || !md || dm === md) return dm || md ? [dm || md] : [];
+      if (urutan) return [urutan === "dm" ? dm : md];
+      var lewat = [dm, md].filter(function(x) { return x <= hariIni.getTime(); });
+      return lewat.length ? lewat : [dm];
+    }
+
     function tandaiMasaBerlaku(rows) {
       var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
       var aktif = {}, adaNetral = {};
+      var urutan = deteksiUrutanTanggal(rows);
       rows.forEach(function(r) {
-        var ms = parseTanggalPelanggaranMs(r["Tanggal Pelanggaran"]);
-        r["Berakhir"] = "-";
+        var calon = kemungkinanTanggal(r["Tanggal Pelanggaran"], urutan, hariIni);
+        r["Berakhir"] = "Cek tanggal";
         r._netral = false;
-        if (ms) {
-          var t = new Date(ms);
+        if (calon.length) {
+          /* pakai yang terbaru supaya tidak netral sebelum waktunya */
+          var t = new Date(Math.max.apply(null, calon));
+          r._timestamp = t.getTime();
           var akhir = new Date(t.getFullYear(), t.getMonth() + MASA_BERLAKU_BULAN, t.getDate());
           if (akhir.getDate() !== t.getDate()) akhir.setDate(0); /* mis. 31 Agu -> akhir Feb */
           r._netral = hariIni > akhir;
-          r["Berakhir"] = akhir.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) + (r._netral ? " (Netral)" : "");
+          r["Berakhir"] = akhir.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) +
+            (r._netral ? " (Netral)" : "") + (calon.length > 1 ? " - cek tanggal" : "");
         }
         var k = kunciIdentitasOrang(r) || ("row_" + r._rowOrder);
         if (r._netral) adaNetral[k] = true;
