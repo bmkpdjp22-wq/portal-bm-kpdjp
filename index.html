@@ -9122,5 +9122,56 @@
 #halamanKendaraan .kdr-tab,#halamanKendaraan .kdr-filter select,#halamanKendaraan .kdr-filter input,#halamanKendaraan .kdr-btn:not(.hapus):not(.catat),#halamanKendaraan .drv-plat-badge,#halamanKendaraan .kdr-m.none{background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important}
 #halamanKendaraan .kdr-tab.aktif{background:#0b1c3d!important;color:#facc15!important;border-color:#eab308!important}
 </style>
+<script>
+/* ===== STATUS AKTIF/NONAKTIF: sumbernya Data Personel, dipakai di Poin Pelanggaran & Rekap Absensi ===== */
+(function(){
+  function cariStatus(kamus,nip,nama){
+    var p=kamus.byNip[String(nip||"").trim().toLowerCase()]||kamus.byNama[normalisasiNamaOrang(nama)];
+    return p?String(p.Status||"").trim():"";
+  }
+
+  var renderPelLama=renderTabelPelanggaran;
+  renderTabelPelanggaran=function(label){
+    var kamus=rekapKamusPersonel();
+    pelanggaranIndeks.forEach(function(it){
+      var r=it.raw;
+      if(r._statusSheet===undefined) r._statusSheet=r.Status;
+      r.Status=cariStatus(kamus,r.NIP,r.Nama)||r._statusSheet||"-";
+      it.teksCari=[it.div].concat(KOLOM_PELANGGARAN.map(function(k){return r[k]||"";})).join(" ").toLowerCase();
+    });
+    renderPelLama(label);
+  };
+
+  var indeksRekapLama=bangunIndeksRekap;
+  bangunIndeksRekap=function(){
+    indeksRekapLama();
+    var kamus=rekapKamusPersonel();
+    var polaStatus=/^\s*status(\s+(karyawan|pegawai|kerja|aktif\s*\/\s*non\s*aktif))?\s*$/i;
+    rekapIndeks.forEach(function(it){
+      var r=it.raw;
+      var lama=rekapNilai(r,["status"]);
+      var baru=cariStatus(kamus,rekapNilai(r,["nip"]),rekapNilai(r,["nama","nama pegawai","nama lengkap (sesuai ktp)","nama lengkap"]))||lama;
+      r.Status=baru||"-";
+      it.status=baru||"__kosong__";
+      it.teksCari+=" "+String(baru).toLowerCase();
+    });
+    /* satukan kolom status menjadi satu kolom "Status" */
+    var pos=-1;
+    kolomRekap.forEach(function(k,i){if(pos<0&&polaStatus.test(k))pos=i;});
+    kolomRekap=kolomRekap.filter(function(k){return !polaStatus.test(k);});
+    kolomRekap.splice(pos<0?kolomRekap.length:pos,0,"Status");
+    bangunStatusRekap();
+  };
+
+  /* setiap Data Personel diperbarui, halaman lain ikut diperbarui */
+  function sinkron(){
+    if(semuaRekap.length){bangunIndeksRekap();tampilRekap();}
+    if(semuaPelanggaran.length) renderTabelPelanggaran();
+  }
+  var prosesPersonelLama=prosesDataArray;
+  prosesDataArray=function(raw,label){prosesPersonelLama(raw,label);sinkron();};
+  sinkron();
+})();
+</script>
 </body>
 </html>
