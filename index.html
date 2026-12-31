@@ -3939,6 +3939,7 @@
       "Jabatan",
       "Divisi",
       "Tanggal Pelanggaran",
+      "Berakhir",
       "Jenis Pelanggaran",
       "Poin Pelanggaran",
       "Total Poin",
@@ -4045,7 +4046,7 @@
         return {
           raw: r,
           div: divNorm,
-          poin: parseAngka(r["Poin Pelanggaran"]),
+          poin: r._netral ? 0 : parseAngka(r["Poin Pelanggaran"]),
           teksCari: gabungan.join(" ").toLowerCase()
         };
       });
@@ -4055,7 +4056,7 @@
     }
 
     function prosesDataPelanggaran(raw, labelTambahan) {
-      semuaPelanggaran = normalisasiBarisPelanggaran(raw);
+      semuaPelanggaran = tandaiMasaBerlaku(normalisasiBarisPelanggaran(raw));
       lengkapiNipPelanggaranDariPersonel();
       grupPelanggaranTerbuka = {};
       pelanggaranIndeks = semuaPelanggaran.map(function(r, idxRow) {
@@ -4070,7 +4071,7 @@
           rowOrder: r._rowOrder || (idxRow + 1),
           timestamp: r._timestamp || parseTanggalPelanggaranMs(r["Tanggal Pelanggaran"]),
           div: divNorm,
-          poin: parseAngka(r["Poin Pelanggaran"]),
+          poin: r._netral ? 0 : parseAngka(r["Poin Pelanggaran"]),
           totalPoin: parseAngka(r["Total Poin"]),
           teksCari: gabungan.join(" ").toLowerCase()
         };
@@ -5065,6 +5066,33 @@
         }
       }
       return "";
+    }
+
+    /* Pelanggaran berlaku 6 bulan sejak tanggal kejadian, setelah itu Netral (poin tidak dihitung) */
+    var MASA_BERLAKU_BULAN = 6;
+    function tandaiMasaBerlaku(rows) {
+      var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+      var aktif = {}, adaNetral = {};
+      rows.forEach(function(r) {
+        var ms = parseTanggalPelanggaranMs(r["Tanggal Pelanggaran"]);
+        r["Berakhir"] = "-";
+        r._netral = false;
+        if (ms) {
+          var t = new Date(ms);
+          var akhir = new Date(t.getFullYear(), t.getMonth() + MASA_BERLAKU_BULAN, t.getDate());
+          if (akhir.getDate() !== t.getDate()) akhir.setDate(0); /* mis. 31 Agu -> akhir Feb */
+          r._netral = hariIni > akhir;
+          r["Berakhir"] = akhir.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) + (r._netral ? " (Netral)" : "");
+        }
+        var k = kunciIdentitasOrang(r) || ("row_" + r._rowOrder);
+        if (r._netral) adaNetral[k] = true;
+        else aktif[k] = (aktif[k] || 0) + parseAngka(r["Poin Pelanggaran"]);
+      });
+      rows.forEach(function(r) {
+        var k = kunciIdentitasOrang(r) || ("row_" + r._rowOrder);
+        if (adaNetral[k]) r["Total Poin"] = String(aktif[k] || 0);
+      });
+      return rows;
     }
 
     function normalisasiBarisPelanggaran(raw) {
